@@ -271,6 +271,9 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .group-label { color: var(--accent); font-size: .76rem; font-weight: 700; }
 .subject { font-size: 1.02rem; font-weight: 720; letter-spacing: -.016em; overflow-wrap: anywhere; }
 .group-row.cancelled .subject { color: var(--subtle); }
+.group-row.cancelled { opacity: .58; }
+.lesson.cancelled-lesson { opacity: .55; }
+.lesson.cancelled-lesson .group-row.cancelled { opacity: 1; }
 .hero .group-label { color: #94e8d2; }
 .group-row:nth-child(2) .group-label { color: var(--group-secondary); }
 .hero .group-row:nth-child(2) .group-label { color: #b1ccf5; }
@@ -321,7 +324,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
   bottom: calc(10px + var(--safe-bottom));
   width: calc(100% - 28px); max-width: 456px;
   transform: translateX(-50%);
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   border-radius: 27px; padding: 5px;
   -webkit-backdrop-filter: saturate(155%) blur(21px);
   backdrop-filter: saturate(155%) blur(21px);
@@ -338,7 +341,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .tab[aria-current] { color: var(--accent); }
 .tab-indicator {
   position: absolute; top: 5px; bottom: 5px; left: 5px;
-  width: calc((100% - 10px) / 3);
+  width: calc((100% - 10px) / 4);
   border-radius: 21px;
   background: var(--chip);
   transform: translateX(calc(var(--tab, 0) * 100%));
@@ -379,6 +382,36 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .change-summary time { color: var(--accent); font-weight: 650; }
 .change-summary details { margin-top: 8px; font-size: .83rem; }
 .change-summary details summary { cursor: pointer; color: var(--accent); }
+.hw-form { display: grid; gap: 12px; padding: 15px; border-radius: 20px; }
+.hw-form h2 { font-size: 1.08rem; margin: 0; }
+.hw-form label { display: grid; min-width: 0; gap: 5px; font-size: .88rem; font-weight: 650; }
+.hw-form input, .hw-form textarea {
+  display: block; width: 100%; min-width: 0; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px;
+  background: var(--chip); color: var(--ink); font: inherit; font-size: 16px;
+}
+.hw-form textarea { resize: vertical; min-height: 76px; }
+.hw-form input::placeholder, .hw-form textarea::placeholder { color: var(--subtle); }
+.hw-form input:focus-visible, .hw-form textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.hw-field-note { margin: 0; color: var(--subtle); font-size: .78rem; font-weight: 450; }
+.hw-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hw-button { min-height: 44px; padding: 8px 12px; border-radius: 11px;
+  background: var(--chip); color: var(--ink); font-weight: 680; font-size: .83rem; }
+.hw-button.primary { background: var(--accent); color: var(--bg); }
+.hw-button.secondary { color: var(--subtle); }
+.hw-button.remove { color: var(--subtle); margin-left: auto; }
+.hw-status { margin: 8px 1px; color: var(--accent); font-size: .84rem; }
+.hw-status:empty { margin: 0; }
+.hw-list { display: grid; gap: 8px; margin-top: 10px; }
+.hw-card { min-width: 0; padding: 13px; border-radius: 17px; }
+.hw-card h3 { margin: 0 0 5px; font-size: .97rem; overflow-wrap: anywhere; }
+.hw-card .hw-task { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; }
+.hw-card.is-done .hw-task { text-decoration: line-through; color: var(--subtle); }
+.hw-card .hw-due { color: var(--subtle); font-size: .78rem; margin: 0 0 7px; }
+.hw-card .hw-due.is-overdue { color: var(--ink); font-weight: 700; }
+@media (max-width: 360px) { .hw-card .hw-button { padding-inline: 9px; } }
 </style>
   <title>Расписание · 7 «И»</title>
 </head>
@@ -404,6 +437,29 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       </div>
     </section>
     <section id="week" aria-labelledby="page-title" hidden></section>
+    <section id="homework" aria-labelledby="page-title" hidden>
+      <form id="hw-form" class="hw-form glass" autocomplete="off">
+        <h2 id="hw-form-title">Записать задание</h2>
+        <label>Предмет <input name="subject" maxlength="80" placeholder="Например, математика"></label>
+        <label>Что задали <textarea name="task" maxlength="4000" rows="3" required placeholder="Например, №217 и №218"></textarea></label>
+        <label>К какому дню <input name="due" type="date" min="2000-01-01" max="2100-12-31">
+          <span class="hw-field-note">Срок можно не указывать.</span>
+        </label>
+        <div class="hw-actions">
+          <button type="submit" class="hw-button primary" id="hw-save">Добавить</button>
+          <button type="button" class="hw-button secondary" id="hw-cancel" hidden>Отмена</button>
+        </div>
+        <p class="hw-field-note">Записи хранятся в этом браузере и не отправляются на сервер.</p>
+      </form>
+      <p id="hw-status" class="hw-status" role="status"></p>
+      <div class="section-title"><h2>Мои задания</h2><span id="hw-count">0</span></div>
+      <div class="choices" role="group" aria-label="Показать задания" id="hw-filters">
+        <button type="button" data-hw-filter="open" aria-pressed="true">К выполнению</button>
+        <button type="button" data-hw-filter="done" aria-pressed="false">Готовые</button>
+        <button type="button" data-hw-filter="all" aria-pressed="false">Все</button>
+      </div>
+      <div id="hw-list" class="hw-list"></div>
+    </section>
     <section id="settings" aria-labelledby="page-title" hidden></section>
   </main>
   <nav class="tabs glass" aria-label="Основная навигация">
@@ -413,6 +469,9 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
     </button>
     <button type="button" class="tab" data-screen="week">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>Расписание
+    </button>
+    <button type="button" class="tab" data-screen="homework" aria-label="ДЗ, домашние задания">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>ДЗ
     </button>
     <button type="button" class="tab" data-screen="settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 1-2h4l1 2 2 1 2 .1 2 3.4-1.1 2v3l1.1 2-2 3.4-2 .1-2 1-1 2h-4l-1-2-2-1-2-.1-2-3.4 1.1-2v-3L3 8.5l2-3.4 2-.1z"/><circle cx="12" cy="12" r="3.1"/></svg>Настройки
@@ -513,8 +572,8 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
   "use strict";
   var S = window.Schedule;
   var root = document.documentElement;
-  var sections = ["home", "week", "settings"];
-  var titles = { home: "Сегодня", week: "Расписание", settings: "Настройки" };
+  var sections = ["home", "week", "homework", "settings"];
+  var titles = { home: "Сегодня", week: "Расписание", homework: "Домашние задания", settings: "Настройки" };
   var settingsKey = "raspisanie-7i-settings";
   var shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   var currentScreen = "home";
@@ -645,11 +704,12 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 
   function cards(lessons, seconds) {
     return '<div class="lesson-list">' + lessons.map(function (lesson) {
-      var active = seconds != null && lesson.start <= seconds && seconds < lesson.end &&
-        lesson.entries.some(function (entry) { return !entry.cancelled; });
-      var done = seconds != null && lesson.end <= seconds;
+      var cancelled = lesson.entries.every(function (entry) { return entry.cancelled; });
+      var active = !cancelled && seconds != null && lesson.start <= seconds && seconds < lesson.end;
+      var done = !cancelled && seconds != null && lesson.end <= seconds;
       var art = subjectArt(lesson.entries[0].subject);
-      return '<article class="lesson glass' + (active ? ' active' : '') + (done ? ' completed' : '') + '">' +
+      return '<article class="lesson glass' + (active ? ' active' : '') +
+        (done ? ' completed' : '') + (cancelled ? ' cancelled-lesson' : '') + '">' +
         '<span class="subject-art ' + art[1] + '">' + icon(art[0]) + '</span>' +
         '<div class="lesson-content"><div class="lesson-info"><span>' + lesson.number + '-й урок</span>' +
         '<span class="lesson-time">' + range(lesson) + '</span></div>' +
@@ -917,12 +977,159 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
     var dateLabel = friendly(clock.date);
     if (headingDate.textContent !== dateLabel) headingDate.textContent = dateLabel;
     if (currentScreen === "week") week(clock);
+    if (currentScreen === "homework" && hwShownDate !== clock.date) showHomework();
   }
+
+  var hwKey = "nikasoft-333-7i-homework-v1";
+  var hwForm = document.getElementById("hw-form");
+  var hwList = document.getElementById("hw-list");
+  var hwFilters = document.getElementById("hw-filters");
+  var hwStatus = document.getElementById("hw-status");
+  var hwTask = hwForm.elements.namedItem("task");
+  var hwSubject = hwForm.elements.namedItem("subject");
+  var hwDue = hwForm.elements.namedItem("due");
+  var hwTasks = readHomework();
+  var hwFilter = "open";
+  var hwEditing = null;
+  var hwShownDate = "";
+  var hwUnsaved = false;
+
+  function readHomework() {
+    var records = read(hwKey);
+    return Array.isArray(records) ? records.filter(function (item) {
+      return item && typeof item.id === "string" && typeof item.task === "string" &&
+        typeof item.subject === "string" && typeof item.due === "string";
+    }) : [];
+  }
+
+  function persistHomework(message) {
+    try {
+      localStorage.setItem(hwKey, JSON.stringify(hwTasks));
+      hwUnsaved = false;
+      hwStatus.textContent = message;
+    } catch (error) {
+      hwUnsaved = true;
+      hwStatus.textContent = "Не удалось сохранить записи на устройстве. Не закрывай вкладку, чтобы их не потерять.";
+    }
+  }
+
+  function showHomework() {
+    hwShownDate = S.schoolClock(new Date()).date;
+    document.getElementById("hw-count").textContent = String(hwTasks.filter(function (item) { return !item.done; }).length);
+    hwFilters.querySelectorAll("[data-hw-filter]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.hwFilter === hwFilter));
+    });
+    var visible = hwTasks.filter(function (item) {
+      return hwFilter === "all" || (hwFilter === "done" ? item.done : !item.done);
+    }).sort(function (a, b) {
+      return Number(Boolean(a.done)) - Number(Boolean(b.done)) ||
+        (a.due || "9999").localeCompare(b.due || "9999") || (b.created || 0) - (a.created || 0);
+    });
+    if (!visible.length) {
+      hwList.innerHTML = hwFilter === "done" ?
+        placeholder("check", "Готовых заданий пока нет", "Отмеченные задания будут здесь.") :
+        placeholder("book", hwTasks.length ? "Всё сделано" : "Заданий пока нет",
+          hwTasks.length ? "Выполненные задания есть во вкладке «Готовые»." : "Запиши первое задание в форме выше.");
+      return;
+    }
+    hwList.innerHTML = visible.map(function (item) {
+      var validDate = /^\d{4}-\d{2}-\d{2}$/.test(item.due) && Number.isFinite(+S.civilDate(item.due));
+      var overdue = validDate && !item.done && item.due < hwShownDate;
+      var due = validDate ? '<p class="hw-due' + (overdue ? ' is-overdue' : '') + '">' +
+        (overdue ? 'Просрочено · ' : 'Срок · ') + html(friendly(item.due, shortDate)) + '</p>' : '';
+      var id = html(item.id);
+      return '<article class="hw-card glass' + (item.done ? ' is-done' : '') + '">' +
+        (item.subject ? '<h3>' + html(item.subject) + '</h3>' : '') +
+        '<p class="hw-task">' + html(item.task) + '</p>' + due + '<div class="hw-actions">' +
+        '<button type="button" class="hw-button" data-hw-action="toggle" data-hw-id="' + id + '">' +
+        (item.done ? "Вернуть" : "Сделано") + '</button>' +
+        '<button type="button" class="hw-button secondary" data-hw-action="edit" data-hw-id="' + id + '">Изменить</button>' +
+        '<button type="button" class="hw-button remove" data-hw-action="remove" data-hw-id="' + id + '">Удалить</button>' +
+        '</div></article>';
+    }).join("");
+  }
+
+  function endHomeworkEdit() {
+    hwEditing = null;
+    hwForm.reset();
+    hwTask.setCustomValidity("");
+    document.getElementById("hw-form-title").textContent = "Записать задание";
+    document.getElementById("hw-save").textContent = "Добавить";
+    document.getElementById("hw-cancel").hidden = true;
+  }
+
+  hwTask.addEventListener("input", function () { hwTask.setCustomValidity(""); });
+  hwForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var task = hwTask.value.trim();
+    if (!task) {
+      hwTask.setCustomValidity("Напиши, что задали.");
+      hwTask.reportValidity();
+      return;
+    }
+    var existing = hwTasks.find(function (item) { return item.id === hwEditing; });
+    var adding = !existing;
+    var item = existing || { id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2), done: false, created: Date.now() };
+    item.subject = hwSubject.value.trim();
+    item.task = task;
+    item.due = hwDue.value;
+    if (adding) {
+      hwTasks.push(item);
+      if (hwFilter === "done") hwFilter = "open";
+    }
+    persistHomework(adding ? "Задание добавлено." : "Изменения сохранены.");
+    endHomeworkEdit();
+    showHomework();
+  });
+
+  document.getElementById("hw-cancel").addEventListener("click", endHomeworkEdit);
+  hwFilters.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-hw-filter]");
+    if (!button) return;
+    hwFilter = button.dataset.hwFilter;
+    showHomework();
+  });
+  hwList.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-hw-action]");
+    if (!button) return;
+    var item = hwTasks.find(function (entry) { return entry.id === button.dataset.hwId; });
+    if (!item) return;
+    if (button.dataset.hwAction === "edit") {
+      hwEditing = item.id;
+      hwSubject.value = item.subject;
+      hwTask.value = item.task;
+      hwTask.setCustomValidity("");
+      hwDue.value = item.due;
+      document.getElementById("hw-form-title").textContent = "Изменить задание";
+      document.getElementById("hw-save").textContent = "Сохранить";
+      document.getElementById("hw-cancel").hidden = false;
+      hwTask.focus();
+      return;
+    }
+    if (button.dataset.hwAction === "remove") {
+      if (!window.confirm("Удалить это задание?")) return;
+      hwTasks = hwTasks.filter(function (entry) { return entry.id !== item.id; });
+      if (hwEditing === item.id) endHomeworkEdit();
+      persistHomework("Задание удалено.");
+    } else if (button.dataset.hwAction === "toggle") {
+      item.done = !item.done;
+      persistHomework(item.done ? "Задание выполнено." : "Задание возвращено к выполнению.");
+    } else return;
+    showHomework();
+  });
+
+  window.addEventListener("storage", function (event) {
+    if ((event.key === hwKey || event.key === null) && !hwUnsaved) {
+      hwTasks = readHomework();
+      if (currentScreen === "homework") showHomework();
+    }
+  });
 
   function render() {
     status();
     tick();
     if (currentScreen === "settings") settings();
+    if (currentScreen === "homework") showHomework();
   }
 
   function changeScreen(name) {
@@ -993,7 +1200,11 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 
   themes();
   data = JSON.parse(document.getElementById("embedded-schedule").textContent);
-  render();
+  if (window.location.hash === "#dz") changeScreen("homework");
+  else render();
+  window.addEventListener("hashchange", function () {
+    if (window.location.hash === "#dz") changeScreen("homework");
+  });
   setInterval(tick, 1000);
   setInterval(refreshSchedule, 5 * 60 * 1000);
   document.addEventListener("visibilitychange", function () {

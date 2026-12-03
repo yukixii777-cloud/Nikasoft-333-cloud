@@ -80,7 +80,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: var(--bg); }
+html {
+  background: var(--bg);
+  scroll-padding-top: calc(var(--safe-top) + 12px);
+  scroll-padding-bottom: calc(var(--safe-bottom) + 85px);
+}
 body {
   margin: 0;
   min-height: 100vh;
@@ -89,6 +93,16 @@ body {
               radial-gradient(ellipse at 0% 40%, var(--glow-second) 0%, transparent 65%) 0 0 / 100% 920px no-repeat,
               var(--bg);
   transition: background-color .25s ease, color .25s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: var(--safe-top);
+  background: var(--bg);
+  box-shadow: 0 6px 16px -7px var(--bg);
+  pointer-events: none;
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 button {
@@ -228,31 +242,32 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .progress { height: 5px; border-radius: 6px; background: rgba(255,255,255,.27); margin-top: 9px; overflow: hidden; }
 .progress div { height: 100%; background: linear-gradient(90deg, #8ce8cf, #b8d9ff); border-radius: inherit; transform-origin: left; transition: transform .98s linear; }
 .progress.waiting { display: none; }
-.section-title { margin: 25px 1px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.section-title h2 { font-size: 1.24rem; font-weight: 735; letter-spacing: -.032em; }
+.section-title { margin: 27px 2px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.section-title h2 { font-size: 1.27rem; font-weight: 735; letter-spacing: -.032em; }
 .section-title > span, .tags span {
   border-radius: 50px; padding: 4px 9px;
   color: var(--accent); background: var(--chip);
   font-size: .75rem; font-weight: 720; white-space: nowrap;
 }
-.lesson-list { display: grid; gap: 9px; }
+.lesson-list { display: grid; gap: 10px; }
 .lesson {
   display: grid;
-  grid-template-columns: 43px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: start;
-  gap: 11px;
-  padding: 12px;
-  border-radius: 22px;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: 20px;
+  box-shadow: 0 3px 12px rgba(5,18,34,.10), inset 0 1px rgba(175,213,240,.07);
   animation: rise .35s ease both;
 }
 .lesson:nth-child(2) { animation-delay: .04s; }
 .lesson:nth-child(3) { animation-delay: .08s; }
-.lesson.active { border-color: var(--focus); }
+.lesson.active { border-color: var(--focus); box-shadow: inset 3px 0 var(--accent), var(--shadow); }
 .lesson.completed { box-shadow: none; }
 .lesson.completed .subject-art { filter: saturate(.35); }
 .lesson.completed .subject { color: var(--subtle); }
 .subject-art {
-  width: 43px; height: 43px;
+  width: 40px; height: 40px;
   display: grid; place-items: center;
   border-radius: 14px;
 }
@@ -262,11 +277,18 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .subject-art.rose { background: var(--rose-bg); color: var(--rose-ink); }
 .subject-art.amber { background: var(--amber-bg); color: var(--amber-ink); }
 .lesson-info {
-  display: flex; flex-wrap: wrap; justify-content: space-between;
-  color: var(--subtle); font-size: .78rem; font-weight: 650;
-  gap: 0 7px; margin-bottom: 3px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  color: var(--subtle); font-size: .78rem; font-weight: 680;
+  gap: 4px 7px; margin-bottom: 5px;
 }
-.lesson-time { font-variant-numeric: tabular-nums; }
+.lesson-index { color: var(--accent); }
+.lesson-time {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--chip);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .group-row + .group-row { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--divider); }
 .group-label { color: var(--accent); font-size: .76rem; font-weight: 700; }
 .subject { font-size: 1.02rem; font-weight: 720; letter-spacing: -.016em; overflow-wrap: anywhere; }
@@ -372,7 +394,14 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 @media (orientation: landscape) {
   .tabs { max-width: min(456px, calc(100% - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right), 14px))); }
 }
-.home-days { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 12px; }
+.home-days {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 14px;
+  padding: 4px;
+  border-radius: 16px;
+}
+.home-days button { border-radius: 12px; }
+.home-days button[aria-pressed=true] { background: var(--chip); }
 .change-summary { margin: 0 0 14px; padding: 12px 15px; border-radius: 17px; }
 .change-summary h2 { margin: 0; font-size: 1rem; letter-spacing: -.014em; }
 .change-summary p, .change-summary li { font-size: .84rem; line-height: 1.45; overflow-wrap: anywhere; }
@@ -382,7 +411,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .change-summary time { color: var(--accent); font-weight: 650; }
 .change-summary details { margin-top: 8px; font-size: .83rem; }
 .change-summary details summary { cursor: pointer; color: var(--accent); }
-.hw-form { display: grid; gap: 12px; padding: 15px; border-radius: 20px; }
+.hw-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 24px; }
 .hw-form h2 { font-size: 1.08rem; margin: 0; }
 .hw-form label { display: grid; min-width: 0; gap: 5px; font-size: .88rem; font-weight: 650; }
 .hw-form input, .hw-form textarea {
@@ -395,6 +424,44 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .hw-form input:focus-visible, .hw-form textarea:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 1px;
 }
+.hw-date-field { display: grid; min-width: 0; gap: 5px; }
+.hw-date-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+}
+.hw-date-control:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hw-date-control > svg { width: 20px; height: 20px; color: var(--accent); pointer-events: none; }
+.hw-date-control > span { color: var(--subtle); pointer-events: none; }
+.hw-date-control[data-filled] > span { color: var(--ink); }
+.hw-form input[type="date"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+.hw-form input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.hw-date-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.hw-date-clear { min-height: 32px; padding: 2px 8px; border-radius: 8px; background: var(--chip); color: var(--accent); font-size: .79rem; }
 .hw-field-note { margin: 0; color: var(--subtle); font-size: .78rem; font-weight: 450; }
 .hw-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hw-button { min-height: 44px; padding: 8px 12px; border-radius: 11px;
@@ -442,9 +509,18 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
         <h2 id="hw-form-title">Записать задание</h2>
         <label>Предмет <input name="subject" maxlength="80" placeholder="Например, математика"></label>
         <label>Что задали <textarea name="task" maxlength="4000" rows="3" required placeholder="Например, №217 и №218"></textarea></label>
-        <label>К какому дню <input name="due" type="date" min="2000-01-01" max="2100-12-31">
-          <span class="hw-field-note">Срок можно не указывать.</span>
-        </label>
+        <div class="hw-date-field">
+          <label for="hw-due">К какому дню</label>
+          <div class="hw-date-control">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1"/></svg>
+            <span id="hw-date-display" aria-hidden="true">Выбрать дату</span>
+            <input id="hw-due" name="due" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="hw-due-note">
+          </div>
+          <div class="hw-date-footer">
+            <span id="hw-due-note" class="hw-field-note">Срок можно не указывать.</span>
+            <button type="button" class="hw-date-clear" id="hw-date-clear" aria-label="Убрать срок" hidden>Убрать дату</button>
+          </div>
+        </div>
         <div class="hw-actions">
           <button type="submit" class="hw-button primary" id="hw-save">Добавить</button>
           <button type="button" class="hw-button secondary" id="hw-cancel" hidden>Отмена</button>
@@ -519,8 +595,10 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 
   function lessonsFor(data, key, group, includeCancelled) {
     if (!data.days[key]) return [];
-    return data.days[key].lessons.map(function (lesson) {
-      return Object.assign({}, lesson, { entries: showGroups(lesson, group) });
+    return data.days[key].lessons.slice().sort(function (a, b) {
+      return a.start - b.start || a.slot - b.slot;
+    }).map(function (lesson, index) {
+      return Object.assign({}, lesson, { number: index + 1, entries: showGroups(lesson, group) });
     }).filter(function (lesson) {
       return lesson.entries.some(function (entry) { return includeCancelled || !entry.cancelled; });
     });
@@ -711,7 +789,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       return '<article class="lesson glass' + (active ? ' active' : '') +
         (done ? ' completed' : '') + (cancelled ? ' cancelled-lesson' : '') + '">' +
         '<span class="subject-art ' + art[1] + '">' + icon(art[0]) + '</span>' +
-        '<div class="lesson-content"><div class="lesson-info"><span>' + lesson.number + '-й урок</span>' +
+        '<div class="lesson-content"><div class="lesson-info"><span class="lesson-index">' + lesson.number + '-й урок</span>' +
         '<span class="lesson-time">' + range(lesson) + '</span></div>' +
         groupRows(lesson.entries, false) +
         (active || lesson.changed || done ? '<div class="tags">' + (active ? '<span>Сейчас</span>' : '') +
@@ -988,6 +1066,8 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
   var hwTask = hwForm.elements.namedItem("task");
   var hwSubject = hwForm.elements.namedItem("subject");
   var hwDue = hwForm.elements.namedItem("due");
+  var hwDateDisplay = document.getElementById("hw-date-display");
+  var hwDateClear = document.getElementById("hw-date-clear");
   var hwTasks = readHomework();
   var hwFilter = "open";
   var hwEditing = null;
@@ -1049,9 +1129,17 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
     }).join("");
   }
 
+  function updateHomeworkDate() {
+    var value = hwDue.value;
+    hwDateDisplay.textContent = value ? friendly(value, shortDate) : "Выбрать дату";
+    hwDateDisplay.parentElement.toggleAttribute("data-filled", Boolean(value));
+    hwDateClear.hidden = !value;
+  }
+
   function endHomeworkEdit() {
     hwEditing = null;
     hwForm.reset();
+    updateHomeworkDate();
     hwTask.setCustomValidity("");
     document.getElementById("hw-form-title").textContent = "Записать задание";
     document.getElementById("hw-save").textContent = "Добавить";
@@ -1059,6 +1147,13 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
   }
 
   hwTask.addEventListener("input", function () { hwTask.setCustomValidity(""); });
+  hwDue.addEventListener("input", updateHomeworkDate);
+  hwDue.addEventListener("change", updateHomeworkDate);
+  hwDateClear.addEventListener("click", function () {
+    hwDue.value = "";
+    updateHomeworkDate();
+    hwDue.focus();
+  });
   hwForm.addEventListener("submit", function (event) {
     event.preventDefault();
     var task = hwTask.value.trim();
@@ -1100,6 +1195,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       hwTask.value = item.task;
       hwTask.setCustomValidity("");
       hwDue.value = item.due;
+      updateHomeworkDate();
       document.getElementById("hw-form-title").textContent = "Изменить задание";
       document.getElementById("hw-save").textContent = "Сохранить";
       document.getElementById("hw-cancel").hidden = false;

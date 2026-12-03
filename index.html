@@ -775,6 +775,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   var sections = ["home", "week", "homework", "settings"];
   var titles = { home: "Сегодня", week: "Расписание", homework: "Домашние задания", settings: "Настройки" };
   var settingsKey = "raspisanie-7i-settings";
+  var snapshotKey = "raspisanie-7i-snapshot-v1";
   var shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   var currentScreen = "home";
   var selectedDay = "";
@@ -783,6 +784,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   var syncing = false;
   var failed = false;
   var lastRefreshAttempt = 0;
+  var refreshMessage = "";
   var homeKey = "";
   var weekKey = "";
   var motionMedia = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1158,6 +1160,8 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
 
   function settings() {
     var last = data ? updateDate.format(new Date(data.updatedAt)) : "Ожидает загрузки";
+    var published = data && Number.isFinite(Date.parse(data.publishedAt)) ?
+      updateDate.format(new Date(data.publishedAt)) : "";
     settingsSection.innerHTML = '<h2 class="settings-title">Оформление</h2><div class="setting glass">' +
       '<p class="setting-label">Тема</p>' + choices("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Система"]]) +
       '<div class="switch-row"><div><p class="setting-label">Анимации</p><p class="setting-note">Переходы и движение элементов</p></div>' +
@@ -1167,8 +1171,11 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
       choices("group", [["1 группа", "Первая"], ["2 группа", "Вторая"], ["all", "Обе"]]) + '</div>' +
       '<h2 class="settings-title">Данные</h2><div class="setting glass">' +
       '<div class="update-row"><div><p class="setting-label">Последняя проверка расписания</p><p class="setting-note">' +
-      html(last) + '</p></div></div>' +
-      '<p class="setting-note">Время Екатеринбурга · Проверка НикаСофт каждые 2 часа</p></div>' +
+      html(last) + '</p></div><button type="button" class="circle-button refresh" data-refresh aria-label="Обновить расписание"' +
+      (syncing ? ' disabled aria-busy="true"' : '') + '>' + icon("reload") + '</button></div>' +
+      (published ? '<p class="setting-note">Опубликовано школой · ' + html(published) + '</p>' : '') +
+      '<p class="setting-note">Время Екатеринбурга · Проверка НикаСофт каждые 2 часа</p>' +
+      '<p class="setting-note" role="status"' + (refreshMessage ? '' : ' hidden') + '>' + html(refreshMessage) + '</p></div>' +
       '<h2 class="settings-title">О приложении</h2><div class="setting about glass">' +
       '<img src="./apple-touch-icon.png?v=navy" width="46" height="46" alt=""><div><p class="setting-label">Расписание</p>' +
       '<p class="setting-note">7 «И» класс · Версия 1.0</p>' +
@@ -1382,6 +1389,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     var button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.screen) return changeScreen(button.dataset.screen);
+    if (button.hasAttribute("data-refresh")) return refreshSchedule(true);
     if (button.dataset.homeDay) {
       homeDay = button.dataset.homeDay;
       document.querySelectorAll("[data-home-day]").forEach(function (control) {
@@ -1408,27 +1416,50 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     }
   });
 
-  async function refreshSchedule() {
-    if (!navigator.onLine || document.hidden || Date.now() - lastRefreshAttempt < 30000) return;
+  async function refreshSchedule(manual) {
+    if (syncing || (!manual && (document.hidden || Date.now() - lastRefreshAttempt < 30000))) return;
+    if (!navigator.onLine) {
+      if (manual) {
+        refreshMessage = "Нет подключения к интернету.";
+        render();
+      }
+      return;
+    }
     lastRefreshAttempt = Date.now();
+    syncing = true;
+    if (manual) refreshMessage = "Проверяем расписание…";
+    if (currentScreen === "settings") settings();
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 12000);
     try {
-      var response = await fetch("./data/schedule.json", { cache: "no-store" });
+      var response = await fetch("./data/schedule.json?check=" + lastRefreshAttempt, {
+        cache: "no-store", signal: controller.signal
+      });
       if (!response.ok) throw new Error("Schedule request failed");
       var latest = await response.json();
-      if (!S.validSnapshot(latest) || !Number.isFinite(Date.parse(latest.updatedAt))) {
-        throw new Error("Invalid schedule snapshot");
+      if (!S.validSnapshot(latest)) throw new Error("Invalid schedule snapshot");
+      if (!data || Date.parse(latest.updatedAt) > Date.parse(data.updatedAt)) {
+        data = latest;
+        save(snapshotKey, latest);
+        refreshMessage = manual ? "Расписание обновлено." : "";
+      } else {
+        refreshMessage = manual ? "Уже загружено свежее расписание." : "";
       }
-      if (!data || Date.parse(latest.updatedAt) > Date.parse(data.updatedAt)) data = latest;
       failed = false;
     } catch (error) {
-      // The HTML includes the last successful snapshot, even if fetching its JSON fails.
       failed = true;
+      refreshMessage = manual ? "Не удалось связаться с сайтом расписания. Попробуй ещё раз." : "";
+    } finally {
+      clearTimeout(timeout);
+      syncing = false;
+      render();
     }
-    render();
   }
 
   themes();
   data = JSON.parse(document.getElementById("embedded-schedule").textContent);
+  var cached = read(snapshotKey);
+  if (S.validSnapshot(cached) && (!S.validSnapshot(data) || Date.parse(cached.updatedAt) > Date.parse(data.updatedAt))) data = cached;
   if (window.location.hash === "#dz") changeScreen("homework");
   else render();
   requestAnimationFrame(function () {
@@ -1448,7 +1479,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
       refreshSchedule();
     }
   });
-  window.addEventListener("online", refreshSchedule);
+  window.addEventListener("online", function () { lastRefreshAttempt = 0; refreshSchedule(); });
   window.addEventListener("offline", status);
   refreshSchedule();
 }());

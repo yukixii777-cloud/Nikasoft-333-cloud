@@ -369,6 +369,16 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 @media (orientation: landscape) {
   .tabs { max-width: min(456px, calc(100% - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right), 14px))); }
 }
+.home-days { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 12px; }
+.change-summary { margin: 0 0 14px; padding: 12px 15px; border-radius: 17px; }
+.change-summary h2 { margin: 0; font-size: 1rem; letter-spacing: -.014em; }
+.change-summary p, .change-summary li { font-size: .84rem; line-height: 1.45; overflow-wrap: anywhere; }
+.change-summary p { margin: 5px 0 0; color: var(--subtle); }
+.change-summary ul { margin: 7px 0 0; padding-left: 1.15rem; }
+.change-summary li + li { margin-top: 5px; }
+.change-summary time { color: var(--accent); font-weight: 650; }
+.change-summary details { margin-top: 8px; font-size: .83rem; }
+.change-summary details summary { cursor: pointer; color: var(--accent); }
 </style>
   <title>Расписание · 7 «И»</title>
 </head>
@@ -383,9 +393,15 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
     </header>
     <p class="notice" id="notice" role="status" hidden></p>
     <section id="home" aria-labelledby="page-title">
-      <div class="skeleton hero-placeholder" aria-hidden="true"></div>
-      <p class="loading-label" role="status">Загружаем расписание…</p>
-      <div class="skeleton row-placeholder" aria-hidden="true"></div>
+      <div class="choices home-days glass" role="group" aria-label="День расписания">
+        <button type="button" data-home-day="today" aria-controls="home-content" aria-pressed="true">Сегодня</button>
+        <button type="button" data-home-day="tomorrow" aria-controls="home-content" aria-pressed="false">Завтра</button>
+      </div>
+      <div id="home-content">
+        <div class="skeleton hero-placeholder" aria-hidden="true"></div>
+        <p class="loading-label" role="status">Загружаем расписание…</p>
+        <div class="skeleton row-placeholder" aria-hidden="true"></div>
+      </div>
     </section>
     <section id="week" aria-labelledby="page-title" hidden></section>
     <section id="settings" aria-labelledby="page-title" hidden></section>
@@ -503,6 +519,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
   var shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   var currentScreen = "home";
   var selectedDay = "";
+  var homeDay = "today";
   var data = null;
   var syncing = false;
   var failed = false;
@@ -573,7 +590,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 
   var preferences = Object.assign({ theme: "dark", group: "all", animation: true }, read(settingsKey));
   var weekSection = document.getElementById("week");
-  var homeSection = document.getElementById("home");
+  var homeSection = document.getElementById("home-content");
   var settingsSection = document.getElementById("settings");
   var headingDate = document.getElementById("heading-date");
   var notice = document.getElementById("notice");
@@ -669,7 +686,94 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       ')"></div></div></article>';
   }
 
+  function unpublishedDay() {
+    return placeholder("calendar", "Школа ещё не выложила расписание",
+      "На эту дату пока нет данных. Это не значит, что уроков не будет.");
+  }
+
+  function noLessons(day) {
+    return placeholder("calendar", "Занятий нет", day.holiday ?
+      "В расписании отмечен выходной." : day.lessons.length ?
+      "Нет занятий для выбранной группы." : "На этот день уроки не запланированы.");
+  }
+
+  function changeText(change) {
+    var before = change.before, after = change.after;
+    var entry = after && !after.cancelled ? after : before;
+    var label = entry.subject + (entry.group ? " (" + entry.group + ")" : "");
+    if (!before || before.cancelled) {
+      return label + ": добавили, " + range(after) + (after.room ? ", каб. " + after.room : "");
+    }
+    if (!after || after.cancelled) return label + ": отменили, было " + range(before);
+    if (before.subject !== after.subject) {
+      return before.subject + " → " + after.subject + (after.group ? " (" + after.group + ")" : "") +
+        ", " + range(after) + (after.room ? ", каб. " + after.room : "");
+    }
+    var edits = [];
+    if (before.start !== after.start || before.end !== after.end) edits.push(range(before) + " → " + range(after));
+    if (before.room !== after.room) {
+      edits.push(before.room && after.room ? "кабинет " + before.room + " → " + after.room :
+        after.room ? "каб. " + after.room : "кабинет пока не указан");
+    }
+    if (before.teacher !== after.teacher) edits.push(after.teacher ? "учитель: " + after.teacher : "учитель пока не указан");
+    return edits.length ? label + ": " + edits.join(", ") : "";
+  }
+
+  function changeSummary(firstDate) {
+    var changes = Array.isArray(data.changes) ? data.changes : [];
+    var represented = new Set();
+    var lastDate = S.addDays(firstDate, 6);
+    var items = changes.filter(function (change) {
+      if (!change || !/^\d{4}-\d{2}-\d{2}$/.test(change.date) ||
+          change.date < firstDate || change.date > lastDate) return false;
+      var entry = change.after || change.before;
+      return entry && (!entry.group || preferences.group === "all" || entry.group === preferences.group)
+        && ((change.before && !change.before.cancelled) || (change.after && !change.after.cancelled));
+    }).map(function (change) {
+      var copy = changeText(change);
+      if (!copy) return null;
+      [change.before, change.after].forEach(function (entry) {
+        if (entry) represented.add(change.date + "|" + entry.slot);
+      });
+      return { date: change.date, slot: (change.after || change.before).slot, copy: copy };
+    }).filter(Boolean);
+
+    // School-marked changes can be useful even if no older snapshot is available.
+    var publishedDates = Object.keys(data.days).filter(function (date) {
+      return date >= firstDate && date <= lastDate;
+    });
+    publishedDates.forEach(function (date) {
+      S.lessonsFor(data, date, preferences.group, true).forEach(function (lesson) {
+        if (!lesson.changed || represented.has(date + "|" + lesson.slot)) return;
+        var subjects = Array.from(new Set(lesson.entries.map(function (entry) { return entry.subject; })));
+        var allCancelled = lesson.entries.every(function (entry) { return entry.cancelled; });
+        var what = subjects.join(" / ") + ": " + (allCancelled ? "отмена" : "школа отметила изменение") +
+          " · " + range(lesson);
+        items.push({ date: date, slot: lesson.slot, copy: what });
+      });
+    });
+    items.sort(function (a, b) { return a.date.localeCompare(b.date) || a.slot - b.slot; });
+    items = items.map(function (item) {
+      return '<li><time datetime="' + html(item.date) + '">' +
+        html(friendly(item.date, shortDate)) + '</time> · ' + html(item.copy) + '</li>';
+    });
+    var content = items.length ? '<ul>' + items.slice(0, 4).join("") + '</ul>' :
+      (publishedDates.length ? '<p>Новых изменений в опубликованном расписании не найдено.</p>' :
+        '<p>Школа пока не опубликовала данные для сравнения.</p>');
+    if (items.length > 4) content += '<details><summary>Показать ещё (' + (items.length - 4) +
+      ')</summary><ul>' + items.slice(4).join("") + '</ul></details>';
+    return '<aside class="change-summary glass" aria-labelledby="changes-heading">' +
+      '<h2 id="changes-heading">Что поменялось</h2>' + content + '</aside>';
+  }
+
   function home(clock) {
+    var target = homeDay === "tomorrow" ? S.addDays(clock.date, 1) : clock.date;
+    var title = document.getElementById("page-title");
+    var titleText = homeDay === "tomorrow" ? "Завтра" : "Сегодня";
+    if (title.textContent !== titleText) title.textContent = titleText;
+    var heading = document.getElementById("heading-date");
+    var targetText = friendly(target);
+    if (heading.textContent !== targetText) heading.textContent = targetText;
     if (!data) {
       if (!syncing && homeKey !== "missing") {
         homeKey = "missing";
@@ -677,19 +781,31 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       }
       return;
     }
+    var day = data.days[target];
+    if (homeDay === "tomorrow") {
+      var futureKey = [target, homeDay, data.updatedAt, preferences.group].join("|");
+      if (homeKey !== futureKey) {
+        homeKey = futureKey;
+        var tomorrowLessons = S.lessonsFor(data, target, preferences.group, true);
+        homeSection.innerHTML = changeSummary(target) + (tomorrowLessons.length ?
+          '<div class="section-title"><h2>Уроки на завтра</h2><span>' + tomorrowLessons.length +
+          '</span></div>' + cards(tomorrowLessons, null) : day ? noLessons(day) : unpublishedDay());
+      }
+      return;
+    }
     var state = S.timeline(data, clock, preferences.group);
     var lesson = state.lesson;
-    var key = [data.updatedAt, state.mode, state.date, lesson && lesson.slot, preferences.group].join("|");
+    var key = [target, homeDay, data.updatedAt, state.mode, state.date, lesson && lesson.slot, preferences.group].join("|");
     if (homeKey !== key) {
       homeKey = key;
       var next = state.upcoming;
       var content;
-      if (lesson) content = hero(state, clock.seconds);
+      if (!day) content = unpublishedDay();
+      else if (lesson) content = hero(state, clock.seconds);
       else if (state.mode === "done") content = placeholder("check", "Учебный день завершён", "Все уроки на сегодня закончились.");
-      else if (state.mode === "future") content = placeholder("calendar", "Сегодня без уроков", "Ближайшие занятия · " + friendly(state.date));
-      else content = placeholder("calendar", "Ближайших уроков нет", "В опубликованном расписании пока нет предстоящих занятий.");
-      homeSection.innerHTML = content + (next.length ? '<div class="section-title"><h2>' +
-        (state.mode === "future" ? "Ближайший учебный день" : "Далее сегодня") + '</h2><span>' +
+      else content = noLessons(day);
+      homeSection.innerHTML = changeSummary(target) + content + (next.length ? '<div class="section-title"><h2>' +
+        (state.mode === "future" ? "Ближайший учебный день · " + html(friendly(state.date, shortDate)) : "Далее сегодня") + '</h2><span>' +
         next.length + '</span></div>' + cards(next) : '');
     }
     if (!lesson) return;
@@ -710,15 +826,9 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 
   function weeks() {
     if (!data) return [];
-    return Array.from(new Set(Object.keys(data.days).sort().map(S.weekStart)));
-  }
-
-  function defaultDay(clock, available) {
-    if (available.indexOf(S.weekStart(clock.date)) >= 0 || !available.length) return clock.date;
-    var next = Object.keys(data.days).sort().find(function (date) {
-      return date > clock.date && S.lessonsFor(data, date, preferences.group, false).length;
-    });
-    return next || available[available.length - 1];
+    var today = S.schoolClock(new Date()).date;
+    var dates = Object.keys(data.days).concat(today, S.addDays(today, 1));
+    return Array.from(new Set(dates.map(S.weekStart))).sort();
   }
 
   function week(clock) {
@@ -730,7 +840,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       }
       return;
     }
-    if (!selectedDay || available.indexOf(S.weekStart(selectedDay)) < 0) selectedDay = defaultDay(clock, available);
+    if (!selectedDay || available.indexOf(S.weekStart(selectedDay)) < 0) selectedDay = clock.date;
     var monday = S.weekStart(selectedDay);
     var weekIndex = available.indexOf(monday);
     var sunday = S.addDays(monday, 6);
@@ -761,9 +871,7 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
       (weekIndex >= available.length - 1 ? 'disabled' : '') + '>' + icon("right") + '</button></div>' +
       '<div class="days">' + days + '</div></div><div class="section-title"><h2>' +
       html(friendly(selectedDay)) + '</h2>' + (selectedDay === clock.date ? '<span>Сегодня</span>' : "") + '</div>' +
-      (lessons.length ? cards(lessons, seconds) : placeholder("calendar", dayInfo ? "Занятий нет" : "День не опубликован",
-        dayInfo && dayInfo.holiday ? "В расписании отмечен выходной." :
-          dayInfo ? "На этот день уроки не запланированы." : "Для этой даты нет данных от школы."));
+      (lessons.length ? cards(lessons, seconds) : dayInfo ? noLessons(dayInfo) : unpublishedDay());
     if (focusKey) {
       var control = weekSection.querySelector('[data-date="' + focusKey + '"], [data-move="' + focusKey + '"]');
       if (control && !control.disabled) control.focus({ preventScroll: true });
@@ -805,10 +913,10 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
 
   function tick() {
     var clock = S.schoolClock(new Date());
+    if (currentScreen === "home") return home(clock);
     var dateLabel = friendly(clock.date);
     if (headingDate.textContent !== dateLabel) headingDate.textContent = dateLabel;
-    if (currentScreen === "home") home(clock);
-    else if (currentScreen === "week") week(clock);
+    if (currentScreen === "week") week(clock);
   }
 
   function render() {
@@ -838,6 +946,13 @@ h1 { font-size: clamp(1.8rem, 8.6vw, 2.85rem); line-height: 1.06; letter-spacing
     var button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.screen) return changeScreen(button.dataset.screen);
+    if (button.dataset.homeDay) {
+      homeDay = button.dataset.homeDay;
+      document.querySelectorAll("[data-home-day]").forEach(function (control) {
+        control.setAttribute("aria-pressed", String(control.dataset.homeDay === homeDay));
+      });
+      return tick();
+    }
     if (button.dataset.date || button.dataset.move) {
       var available = weeks();
       var monday = S.weekStart(selectedDay);

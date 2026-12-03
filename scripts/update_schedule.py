@@ -8,9 +8,12 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 SOURCE = "https://raspisanie.nikasoft.ru/52013112.html"
 ZONE = "Asia/Yekaterinburg"
+CHANGE_RETENTION_DAYS = 7
+MAX_CHANGES = 120
 
 
 class ExportLink(HTMLParser):
@@ -147,6 +150,102 @@ def convert(export):
     return days
 
 
+
+def day_entries(day):
+    """Project the published day onto fields that can change for a student."""
+    rows = []
+    for lesson in day.get("lessons", []):
+        for entry in lesson["entries"]:
+            # NikaSoft uses a cancelled, unnamed row to mean a group has no class.
+            if entry.get("cancelled") and entry["subject"] == "Нет урока":
+                continue
+            rows.append({
+                "subject": entry["subject"],
+                "group": entry.get("group") or None,
+                "room": entry.get("room") or "",
+                "teacher": entry.get("teacher") or "",
+                "cancelled": bool(entry.get("cancelled")),
+                "start": lesson["start"],
+                "end": lesson["end"],
+                "slot": lesson["slot"],
+            })
+    return rows
+
+
+def compare_day(old_day, new_day):
+    before, after = day_entries(old_day), day_entries(new_day)
+    changes = []
+
+    def same_slot(row):
+        return row["slot"], row["group"]
+
+    def same_subject(row):
+        return row["subject"].casefold(), row["group"]
+
+    def pair(key):
+        # Do not guess transfers when the same key occurs more than once.
+        for old in before.copy():
+            ident = key(old)
+            matches = [row for row in after if key(row) == ident]
+            if len(matches) != 1 or sum(key(row) == ident for row in before) != 1:
+                continue
+            new = matches[0]
+            before.remove(old)
+            after.remove(new)
+            if old != new:
+                changes.append((old, new))
+
+    # First reserve equal entries. Then prefer the same subject in its original
+    # slot, followed by a unique subject/group move. Only then match substitutions.
+    for old in before.copy():
+        if old in after:
+            before.remove(old)
+            after.remove(old)
+    pair(lambda row: (same_slot(row), same_subject(row)))
+    pair(same_subject)
+    pair(same_slot)
+    changes.extend((row, None) for row in before)
+    changes.extend((None, row) for row in after)
+    return changes
+
+
+def schedule_changes(previous, days, today):
+    """Retain recent notices until they are superseded; compare published dates only."""
+    previous_days = previous.get("days", {})
+    earliest = (today - timedelta(days=CHANGE_RETENTION_DAYS)).isoformat()
+    latest = (today + timedelta(days=14)).isoformat()
+    fresh = [
+        {"date": day, "before": old, "after": new}
+        for day in sorted(previous_days.keys() & days.keys())
+        if earliest <= day <= latest
+        for old, new in compare_day(previous_days[day], days[day])
+    ]
+
+    def occupied(change):
+        return {(change["date"], row["slot"], row.get("group"))
+                for row in (change["before"], change["after"]) if row is not None}
+
+    superseded = set().union(*(occupied(change) for change in fresh))
+    existing = previous.get("changes", [])
+    if not isinstance(existing, list):
+        existing = []
+    combined = fresh.copy()
+    for change in existing:
+        # Older published snapshots did not contain any notices. Reject malformed rows.
+        if not isinstance(change, dict):
+            continue
+        day = change.get("date")
+        if not isinstance(day, str) or not earliest <= day <= latest:
+            continue
+        try:
+            slots = occupied(change)
+        except (KeyError, TypeError, AttributeError):
+            continue
+        if slots and not slots & superseded and change not in combined:
+            combined.append(change)
+    return combined[:MAX_CHANGES]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("public/data/schedule.json"))
@@ -182,6 +281,7 @@ def main():
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "publishedAt": iso_export_date(export),
         "days": dict(sorted(archive.items())),
+        "changes": schedule_changes(previous, days, datetime.now(ZoneInfo(ZONE)).date()),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_suffix(".tmp")

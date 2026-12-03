@@ -747,16 +747,43 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     };
   }
 
+  function validDayKey(key) {
+    if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    var date = civilDate(key);
+    return Number.isFinite(+date) && date.toISOString().slice(0, 10) === key;
+  }
+
+  function validEntry(entry) {
+    return entry && typeof entry.subject === "string" &&
+      (entry.group == null || typeof entry.group === "string") &&
+      typeof entry.teacher === "string" && typeof entry.room === "string" &&
+      typeof entry.cancelled === "boolean";
+  }
+
+  function validInterval(row) {
+    return row && Number.isInteger(row.slot) && Number.isInteger(row.start) &&
+      Number.isInteger(row.end) && row.start >= 0 && row.start < row.end && row.end <= 86400;
+  }
+
+  function validChange(change) {
+    return change && validDayKey(change.date) && (change.before || change.after) &&
+      [change.before, change.after].every(function (row) {
+        return row === null || (validEntry(row) && validInterval(row));
+      });
+  }
+
   function validSnapshot(data) {
     return data && data.version === 1 && data.className === "7 «И»" && data.timeZone === zone &&
-      data.days && Object.keys(data.days).length && Number.isFinite(Date.parse(data.updatedAt)) &&
+      typeof data.updatedAt === "string" && Number.isFinite(Date.parse(data.updatedAt)) &&
+      (data.publishedAt == null || (typeof data.publishedAt === "string" && Number.isFinite(Date.parse(data.publishedAt)))) &&
+      (data.changes === undefined || (Array.isArray(data.changes) && data.changes.every(validChange))) &&
+      data.days && typeof data.days === "object" && !Array.isArray(data.days) && Object.keys(data.days).length > 0 &&
       Object.keys(data.days).every(function (key) {
-        return /^\d{4}-\d{2}-\d{2}$/.test(key) && Array.isArray(data.days[key].lessons) &&
-          data.days[key].lessons.every(function (lesson) {
-            return Number.isInteger(lesson.number) && Number.isInteger(lesson.slot) &&
-              Number.isInteger(lesson.start) && Number.isInteger(lesson.end) &&
-              lesson.end > lesson.start && Array.isArray(lesson.entries) && lesson.entries.length &&
-              lesson.entries.every(function (entry) { return entry && typeof entry.subject === "string"; });
+        var day = data.days[key];
+        return validDayKey(key) && day && typeof day.holiday === "boolean" &&
+          Array.isArray(day.lessons) && day.lessons.every(function (lesson) {
+            return validInterval(lesson) && Number.isInteger(lesson.number) &&
+              Array.isArray(lesson.entries) && lesson.entries.length > 0 && lesson.entries.every(validEntry);
           });
       });
   }
@@ -849,7 +876,12 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* storage unavailable */ }
   }
 
-  var preferences = Object.assign({ theme: "dark", group: "all", animation: true }, read(settingsKey));
+  var stored = read(settingsKey) || {};
+  var preferences = {
+    theme: ["light", "dark", "system"].includes(stored.theme) ? stored.theme : "dark",
+    group: ["1 группа", "2 группа", "all"].includes(stored.group) ? stored.group : "all",
+    animation: typeof stored.animation === "boolean" ? stored.animation : true
+  };
   var weekSection = document.getElementById("week");
   var homeSection = document.getElementById("home-content");
   var settingsSection = document.getElementById("settings");
@@ -934,7 +966,6 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     var lead = active ? "Идёт урок" : duringBreak ? "Перемена" : "До начала занятий";
     var title = duringBreak ? "Следующий урок" :
       lesson.entries.length === 1 ? html(lesson.entries[0].subject) : "Уроки по группам";
-    var progress = active ? (seconds - lesson.start) / (lesson.end - lesson.start) : 0;
     var details = lesson.entries.length > 1 || lesson.entries[0].group || duringBreak ?
       groupRows(lesson.entries, true) : metadata(lesson.entries[0], true);
     return '<article class="hero"><div class="hero-orbits" aria-hidden="true"></div>' +
@@ -944,8 +975,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
       (lesson.changed ? ' <span>·</span> Изменение' : '') + '</p><h2>' + title + '</h2>' + details + '</div>' +
       '<div class="hero-timer"><span>' + (active ? "До конца урока" : "До начала урока") +
       '</span><strong id="countdown">' + remaining(state.deadline - seconds) + '</strong></div>' +
-      '<div class="progress' + (active ? "" : " waiting") + '" aria-hidden="true"><div id="progress-value" style="transform:scaleX(' + progress +
-      ')"></div></div></article>';
+      '<div class="progress' + (active ? "" : " waiting") + '" aria-hidden="true"><div id="progress-value"></div></div></article>';
   }
 
   function unpublishedDay() {
@@ -1166,7 +1196,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
       '<p class="setting-label">Тема</p>' + choices("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Система"]]) +
       '<div class="switch-row"><div><p class="setting-label">Анимации</p><p class="setting-note">Переходы и движение элементов</p></div>' +
       '<button type="button" class="switch" role="switch" aria-label="Анимации" aria-checked="' +
-      preferences.animation + '" data-animation><span></span></button></div></div>' +
+      (preferences.animation === true) + '" data-animation><span></span></button></div></div>' +
       '<h2 class="settings-title">Уроки</h2><div class="setting glass"><p class="setting-label">Показывать группу</p>' +
       choices("group", [["1 группа", "Первая"], ["2 группа", "Вторая"], ["all", "Обе"]]) + '</div>' +
       '<h2 class="settings-title">Данные</h2><div class="setting glass">' +
@@ -1457,9 +1487,10 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   }
 
   themes();
-  data = JSON.parse(document.getElementById("embedded-schedule").textContent);
+  var embedded = JSON.parse(document.getElementById("embedded-schedule").textContent);
+  data = S.validSnapshot(embedded) ? embedded : null;
   var cached = read(snapshotKey);
-  if (S.validSnapshot(cached) && (!S.validSnapshot(data) || Date.parse(cached.updatedAt) > Date.parse(data.updatedAt))) data = cached;
+  if (S.validSnapshot(cached) && (!data || Date.parse(cached.updatedAt) > Date.parse(data.updatedAt))) data = cached;
   if (window.location.hash === "#dz") changeScreen("homework");
   else render();
   requestAnimationFrame(function () {

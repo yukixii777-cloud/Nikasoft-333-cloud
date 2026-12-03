@@ -1,8 +1,23 @@
 """Build the Pages artifact from the current design and fetched schedule."""
+import base64
+import hashlib
 import json
 import re
 import shutil
 from pathlib import Path
+
+
+# Hash only the executable scripts and stylesheet in the trusted template.
+# School data is inserted afterward, into a non-executable JSON element.
+def csp_hashes(source, tag):
+    blocks = re.findall(rf"<{tag}>(.*?)</{tag}>", source, flags=re.DOTALL)
+    if not blocks:
+        raise ValueError(f"No inline {tag} blocks in the template")
+    return " ".join(
+        "'sha256-" + base64.b64encode(hashlib.sha256(block.encode("utf-8")).digest()).decode("ascii") + "'"
+        for block in blocks
+    )
+
 
 public = Path("public")
 snapshot = json.loads((public / "data/schedule.json").read_text(encoding="utf-8"))
@@ -11,6 +26,15 @@ if snapshot.get("className") != "7 «И»" or not snapshot.get("days"):
 # A literal '<' cannot appear inside the embedded JSON script, even in source labels.
 payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 source = Path("index.html").read_text(encoding="utf-8")
+policy = (
+    "default-src 'none'; base-uri 'none'; form-action 'none'; "
+    f"script-src {csp_hashes(source, 'script')}; style-src {csp_hashes(source, 'style')}; "
+    "img-src 'self'; connect-src 'self'"
+)
+charset = '<meta charset="utf-8">'
+if source.count(charset) != 1:
+    raise ValueError("Expected one charset declaration at the start of the head")
+source = source.replace(charset, charset + f'\n  <meta http-equiv="Content-Security-Policy" content="{policy}">')
 page, count = re.subn(
     r'(<script type="application/json" id="embedded-schedule">).*?(</script>)',
     lambda match: match[1] + payload + match[2],

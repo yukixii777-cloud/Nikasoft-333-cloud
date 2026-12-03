@@ -5,9 +5,9 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 SOURCE = "https://raspisanie.nikasoft.ru/52013112.html"
@@ -32,10 +32,23 @@ class ExportLink(HTMLParser):
             self.url = url
 
 
-def download(url):
+class SameOriginRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        source, target = urlsplit(req.full_url), urlsplit(newurl)
+        if target.scheme != "https" or source.netloc != target.netloc:
+            raise URLError("Schedule download redirected outside its HTTPS origin")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def download(url, max_bytes=8 * 1024 * 1024):
+    if urlsplit(url).scheme != "https":
+        raise ValueError("Schedule downloads require HTTPS")
     request = Request(url, headers={"User-Agent": "SchoolSchedule/1.0", "Cache-Control": "no-cache"})
-    with urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8-sig")
+    with build_opener(SameOriginRedirect()).open(request, timeout=30) as response:
+        body = response.read(max_bytes + 1)
+    if len(body) > max_bytes:
+        raise ValueError("Schedule download exceeds the size limit")
+    return body.decode("utf-8-sig")
 
 
 def parse_export(script):
@@ -252,7 +265,7 @@ def main():
     parser.add_argument("--previous-url")
     args = parser.parse_args()
     link = ExportLink()
-    link.feed(download(SOURCE))
+    link.feed(download(SOURCE, max_bytes=1024 * 1024))
     if not link.url:
         raise ValueError("Schedule export URL was not found on the school page")
     export = parse_export(download(link.url))

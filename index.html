@@ -99,6 +99,7 @@ html {
   scroll-padding-bottom: calc(var(--safe-bottom) + 85px);
 }
 body {
+  isolation: isolate;
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
@@ -117,6 +118,60 @@ body::before {
   box-shadow: 0 6px 16px -7px var(--bg);
   pointer-events: none;
 }
+/* The two ribbons are painted once and move behind the scrolling content. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient::before, .ambient::after {
+  content: "";
+  position: absolute;
+  width: min(150vw, 840px);
+  height: min(72vh, 620px);
+  opacity: .23;
+  background: radial-gradient(ellipse 48% 47% at center, transparent 53%, currentColor 72%, transparent 99%);
+}
+.ambient::before {
+  top: -8%; right: -24%;
+  color: var(--accent);
+  transform: rotate(-32deg);
+}
+.ambient::after {
+  bottom: -5%; left: -26%;
+  color: var(--group-secondary);
+  transform: rotate(150deg);
+}
+.masthead--desk::after {
+  content: "";
+  position: absolute; z-index: -1; pointer-events: none;
+  inset: -35% -10% -12% 18%;
+  background: radial-gradient(ellipse at 96% 8%, transparent 50%, rgba(166,246,225,.14) 53%, transparent 62%);
+  transform: rotate(-9deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion=on] .ambient::before { animation: mint-drift 14s ease-in-out infinite alternate; }
+  :root[data-motion=on] .ambient::after { animation: blue-drift 19s -8s ease-in-out infinite alternate; }
+  :root[data-motion=on] .masthead--desk::after { animation: desk-reflection 11s -4s ease-in-out infinite alternate; }
+}
+@keyframes mint-drift {
+  from { transform: translate(-8%, -3%) rotate(-32deg); }
+  to { transform: translate(10%, 12%) rotate(-13deg); }
+}
+@keyframes blue-drift {
+  from { transform: translate(2%, 10%) rotate(150deg); }
+  to { transform: translate(18%, -8%) rotate(169deg); }
+}
+@keyframes desk-reflection {
+  from { transform: translate(-10%, 1%) rotate(-9deg); }
+  to { transform: translate(8%, 7%) rotate(6deg); }
+}
+:root[data-motion=on][data-page-hidden] .ambient::before,
+:root[data-motion=on][data-page-hidden] .ambient::after,
+:root[data-motion=on][data-page-hidden] .masthead--desk::after { animation-play-state: paused; }
+
 button, a { -webkit-tap-highlight-color: transparent; }
 button {
   font: inherit;
@@ -822,6 +877,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   <title>Расписание · 7 «И»</title>
 </head>
 <body>
+  <div class="ambient" aria-hidden="true"></div>
   <div class="boot" id="boot" role="status">
     <div class="boot-content">
       <div class="boot-mark" aria-hidden="true">
@@ -1804,7 +1860,9 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   });
   setInterval(tick, 1000);
   setInterval(refreshSchedule, 5 * 60 * 1000);
+  root.toggleAttribute("data-page-hidden", document.hidden);
   document.addEventListener("visibilitychange", function () {
+    root.toggleAttribute("data-page-hidden", document.hidden);
     if (!document.hidden) {
       tick();
       refreshSchedule();

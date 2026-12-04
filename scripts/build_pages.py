@@ -26,6 +26,18 @@ if snapshot.get("className") != "7 «И»" or not snapshot.get("days"):
 # A literal '<' cannot appear inside the embedded JSON script, even in source labels.
 payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 source = Path("index.html").read_text(encoding="utf-8")
+# Keep the deployed app self-contained and calculate the policy from the exact
+# bytes shipped. Local development uses the same scripts and styles directly.
+for filename in ("app.css", "objects.css", "schedule.js", "app.js"):
+    if filename.endswith(".css"):
+        ref = f'<link rel="stylesheet" href="./{filename}">'
+        tag = "style"
+    else:
+        ref = f'<script src="./{filename}"></script>'
+        tag = "script"
+    if source.count(ref) != 1:
+        raise ValueError(f"Expected one reference to {filename} in index.html")
+    source = source.replace(ref, f"<{tag}>\n{Path(filename).read_text(encoding='utf-8')}</{tag}>")
 policy = (
     "default-src 'none'; base-uri 'none'; form-action 'none'; "
     f"script-src {csp_hashes(source, 'script')}; style-src {csp_hashes(source, 'style')}; "
@@ -46,5 +58,5 @@ if count != 1:
 (public / "index.html").write_text(page, encoding="utf-8")
 shutil.copyfile("DC2BD5C3-8129-45B5-A17C-341C53F2E84D.png", public / "apple-touch-icon.png")
 (public / "assets").mkdir(exist_ok=True)
-shutil.copyfile("assets/ural-dusk.webp", public / "assets/ural-dusk.webp")
+shutil.copyfile("assets/ural-nocturne.webp", public / "assets/ural-nocturne.webp")
 (public / ".nojekyll").touch()

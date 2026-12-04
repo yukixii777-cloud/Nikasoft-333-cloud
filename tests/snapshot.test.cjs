@@ -4,8 +4,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const page = fs.readFileSync("index.html", "utf8");
-const calendar = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  .map(match => match[1]).find(script => script.includes("function validSnapshot("));
+const calendar = fs.readFileSync("schedule.js", "utf8");
 const { validSnapshot } = vm.runInNewContext(calendar + "\nSchedule;");
 const sample = JSON.parse(page.match(/id="embedded-schedule">([\s\S]*?)<\/script>/)[1]);
 

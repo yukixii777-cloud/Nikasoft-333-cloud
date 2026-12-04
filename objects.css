@@ -1,0 +1,158 @@
+/* Dimensional illustrations for the four screens and the school clock. */
+.desk-scene {
+  position: relative;
+  grid-area: 1 / 2 / 4 / 3;
+  width: 100%; height: 128px;
+  perspective: 470px;
+  background: transparent;
+  border-radius: 18px;
+  padding: 0;
+  touch-action: manipulation;
+}
+.desk-scene::before {
+  content: ""; position: absolute; inset: 78% 6% 1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(3, 17, 26, .75), transparent 70%);
+  transform: rotate(-8deg);
+}
+.desk-model {
+  position: absolute; top: 16%; left: calc(50% - 46px);
+  width: 92px; height: 94px;
+  -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
+  transform: rotateX(15deg) rotateY(-23deg) rotateZ(9deg);
+  transition: transform .48s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.desk-scene[data-tomorrow] .desk-model { transform: rotateX(10deg) rotateY(-12deg) rotateZ(-6deg); }
+:root[data-motion=on] .desk-scene:active .desk-model { transform: rotateX(27deg) rotateY(-32deg) rotateZ(2deg); }
+:root[data-motion=off] .desk-scene:active { transform: none; }
+.desk-cover, .desk-paper, .desk-face { position: absolute; inset: 0; border-radius: 10px; }
+.desk-cover {
+  inset: -2px; background: linear-gradient(145deg, #bac8a9, #64745b 55%, #383f36);
+  border: 1px solid #899382; transform: translate3d(0, 5px, -10px);
+  box-shadow: 0 2px 0 #123a40, -2px 4px 5px #152e34;
+}
+.desk-paper {
+  background: repeating-linear-gradient(to bottom, #d4d0be 0 1px, #a9a295 1px 2px);
+  border: 1px solid #c5c0b2; transform: translate3d(0, 4px, -4px);
+  box-shadow: 0 2px 0 #acc3c3, 0 4px 0 #6c989c;
+}
+.desk-face {
+  display: grid; align-content: start; justify-items: center;
+  background: linear-gradient(120deg, #eeeade 15%, #dedcce 68%, #cac7b8);
+  color: #303731;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 1px 0 #9fb6b5;
+  transform: translateZ(2px);
+}
+.desk-month {
+  display: block; width: 100%; border-radius: 10px 10px 0 0;
+  padding: 10px 0 3px; border-bottom: 1px solid #85937b;
+  background: linear-gradient(110deg, #b9c9ae, #8e9d82);
+  color: #313a2d; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase;
+}
+.desk-date { font-size: 50px; font-variant-numeric: tabular-nums; line-height: 1; font-weight: 800; letter-spacing: -.075em; padding-right: .07em; }
+.desk-marks { display: flex; gap: 3px; margin-top: 3px; }
+.desk-marks i { width: 6px; height: 3px; border-radius: 2px; background: #a6a99a; }
+.desk-marks i.current { background: #596e57; }
+.desk-binding {
+  display: flex; justify-content: space-between;
+  position: absolute; inset: -7px 13px auto; transform: translateZ(5px);
+}
+.desk-binding i {
+  width: 6px; height: 15px; border-radius: 4px;
+  background: linear-gradient(90deg, #507277, #e9e1d8 40%, #b8ada4 66%, #42656d);
+  box-shadow: 1px 2px 1px rgba(10,45,48,.58);
+}
+.desk-pencil {
+  position: absolute; left: 103%; bottom: -3%; width: 8px; height: 79px;
+  border-radius: 3px 3px 0 0;
+  transform: translateZ(5px) rotateZ(14deg);
+  background: linear-gradient(to bottom, #dfabaa 0 8%, #a4b9b8 8% 12%, transparent 12%),
+              linear-gradient(90deg, #5c6757, #d6d5bd 38%, #a2ac93 42% 72%, #708069 73%);
+  box-shadow: 3px 3px 4px rgba(11, 34, 41, .32);
+}
+.desk-pencil::after {
+  content: ""; position: absolute; top: 99%; left: 0; width: 100%; height: 12px;
+  background: linear-gradient(#e9c39d 63%, #2b3d45 64%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+[data-object] { pointer-events: none; }
+[data-object] .desk-model { transform: rotateX(12deg) rotateY(-22deg) rotateZ(5deg); }
+[data-object=week] .desk-model { width: 104px; left: calc(50% - 52px); }
+.monitor-foot, .monitor-neck, .monitor-frame, .journal-cover, .journal-leaf, .journal-ribbon,
+.mixer-case, .mixer-panel { position: absolute; }
+.monitor-foot {
+  inset: auto 21% 0; height: 15px; border-radius: 50%;
+  background: linear-gradient(150deg,#d2e7e9,#75919f 60%,#475f76);
+  box-shadow: 0 3px #465969, 1px 5px 3px #122736;
+}
+.monitor-neck { inset: auto 42% 6%; height: 26px; background: linear-gradient(90deg,#7895a5,#c5d5d9,#546e80); }
+.monitor-frame {
+  inset: 3px 0 19px; padding: 8px; border-radius: 10px;
+  background: linear-gradient(125deg,#e0d9e8,#a59cb4 48%,#726a87);
+  border: 1px solid #e3dce8; transform: translateZ(5px);
+  box-shadow: 2px 3px #7d738f, 3px 5px #5b516d, 5px 7px 4px #3e394b;
+}
+.monitor-display {
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); align-items: end; gap: 3px;
+  height: 100%; padding: 7px 5px; border: 2px solid #334956; border-radius: 5px;
+  background: repeating-linear-gradient(0deg,transparent 0 8px,#36576a 9px,transparent 10px),
+              linear-gradient(135deg,#102431,#254251); box-shadow: inset 0 2px 4px #0e2330;
+}
+.monitor-display i { display: block; min-height: 2px; border-radius: 2px 2px 1px 1px; background: linear-gradient(#c0cdb4,#7b8b7b); transition: height .25s ease; }
+.monitor-display i.selected { background: linear-gradient(#f0dcc1,#c4a283); box-shadow: 0 0 4px #eac57b70; }
+[data-object=homework] .desk-model { transform: rotateX(24deg) rotateY(-21deg) rotateZ(-11deg); }
+.journal-cover {
+  inset: 0 5px 0 2px; border-radius: 7px 12px 12px 7px;
+  background: #34736d; border: 1px solid #a2dac5; box-shadow: 0 4px #275856, 2px 6px 5px #14383e;
+}
+.journal-leaf {
+  inset: 2px 8px 3px 5px; border-radius: 6px 10px 10px 6px; transform: translateZ(5px);
+  background: linear-gradient(90deg,#336762 8%,#76a29b 9%,#f2e7c9 12%,#f9f4dc 24%,#f3eacc);
+  box-shadow: 0 2px #c5bea7, 0 3px #fff5de, 0 4px #bbb7a3, 0 5px #e5dfc7;
+}
+.journal-leaf::before { content: ""; position: absolute; inset: 18px 12px 12px 19px;
+  background: repeating-linear-gradient(0deg,transparent 0 7px,#9fb6ac 8px,transparent 9px); border-top: 2px solid #a5b5a7; }
+.journal-ribbon { inset: -2px 16px auto auto; width: 9px; height: 32px; transform: translateZ(7px);
+  background: linear-gradient(90deg,#bf7a55,#eaad76); clip-path: polygon(0 0,100% 0,100% 100%,50% 83%,0 100%); }
+[data-object=homework] .desk-pencil { left: 62%; bottom: -7%; height: 81px; transform: translateZ(10px) rotateZ(47deg); }
+[data-object=settings] .desk-model { width: 99px; height: 81px; left: calc(50% - 49px); top: 24%; transform: rotateX(31deg) rotateY(-19deg) rotateZ(-8deg); }
+.mixer-case {
+  inset: 0; border-radius: 12px; background: #726983;
+  box-shadow: 1px 3px #5d8a91, 2px 6px #395c69, 3px 8px #2c4958, 4px 11px 5px #163343;
+}
+.mixer-panel {
+  inset: 0; transform: translateZ(4px); display: flex; justify-content: space-evenly;
+  padding: 15px 7px 13px; border-radius: 12px; border: 1px solid #c8bdd0;
+  background: linear-gradient(145deg,#b7aec4,#81778d 65%,#645d74);
+}
+.mixer-panel::before, .mixer-panel::after { content: ""; position: absolute; height: 3px; width: 3px; border-radius: 50%;
+  background: #334e5d; box-shadow: inset 0 -1px #e1efec; }
+.mixer-panel::before { left: 6px; top: 5px; }
+.mixer-panel::after { right: 6px; bottom: 5px; }
+.mixer-track { position: relative; width: 5px; height: 100%; border-radius: 3px; background: #304957; box-shadow: inset 1px 1px 2px #182e38,1px 1px #c6dbd5; }
+.mixer-track::after {
+  content: ""; position: absolute; left: -5px; top: var(--position,50%); width: 15px; height: 11px;
+  border-radius: 3px; transform: translateY(-50%); transition: top .25s ease;
+  background: linear-gradient(#f0f3e3,#b3c6c5 43%,#51717a 45% 57%,#c7dad5 60%,#9fb5b5);
+  box-shadow: 1px 2px #52717c, 2px 4px 3px #304955;
+}
+:root[data-theme=light] .mixer-track:first-child { --position: 12%; }
+:root[data-theme=dark] .mixer-track:first-child { --position: 88%; }
+:root[data-motion=on] .mixer-track:last-child { --position: 12%; }
+:root[data-motion=off] .mixer-track:last-child { --position: 88%; }
+:root[data-group="1 группа"] .mixer-track:nth-child(2) { --position: 12%; }
+:root[data-group="2 группа"] .mixer-track:nth-child(2) { --position: 88%; }
+
+.school-dial {
+  position: relative; display: block; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid #8da7a5; background-color: #e8e5d6; background-image: radial-gradient(circle,#e8e5d6 58%,transparent 60%),
+    repeating-conic-gradient(from -1deg,#4c7477 0 2deg,#d5d5c6 2deg 30deg);
+  box-shadow: inset 0 1px 3px #76918e,1px 2px #548082,2px 4px #33565f,3px 6px 6px #152c39;
+  transform: perspective(165px) rotateY(-14deg) rotateZ(4deg);
+}
+.school-dial i { position: absolute; bottom: 50%; left: calc(50% - 1.5px); width: 3px;
+  transform-origin: 50% 100%; border-radius: 3px; background: #294d56; }
+.school-dial .hour-hand { height: 23%; transform: rotate(var(--hour-angle)); }
+.school-dial .minute-hand { height: 34%; transform: rotate(var(--minute-angle)); background: #68795f; }
+.school-dial::after { content: ""; position: absolute; inset: calc(50% - 2.5px); border-radius: 50%; background: #20494f; }

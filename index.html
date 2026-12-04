@@ -663,15 +663,18 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   border-radius: 27px;
   color: #f4fcff;
   border: 1px solid rgba(148, 212, 219, .34);
-  background: radial-gradient(ellipse at 87% 22%, #387176, transparent 53%),
-              linear-gradient(118deg, #101e34, #19384b 66%, #235557);
+  background-color: #203d4b;
+  background-image: linear-gradient(90deg, rgba(7,22,32,.78), rgba(7,27,37,.24) 72%, rgba(12,35,43,.12)),
+                    url("./assets/ural-dusk.webp");
+  background-position: center;
+  background-size: cover;
   box-shadow: inset 0 1px rgba(225, 255, 255, .16), var(--shadow);
 }
 .masthead--desk::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 30% -19% -85% 22%;
+  inset: 72% -19% -70% 59%;
   background-image: linear-gradient(rgba(159, 238, 224, .13) 1px, transparent 1px),
                     linear-gradient(90deg, rgba(159, 238, 224, .13) 1px, transparent 1px);
   background-size: 23px 23px;
@@ -766,9 +769,6 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
 /* Each desk object shares the calendar's perspective and contact shadow. */
 #masthead[data-view] h1 { font-size: clamp(1.55rem, 7.1vw, 2.85rem); line-height: 1.06; }
 #masthead[data-view=home] h1 { font-size: clamp(2.1rem, 9.5vw, 3.65rem); }
-#masthead[data-view=week] { background: radial-gradient(ellipse at 86% 20%, #475c81, transparent 56%), linear-gradient(118deg, #132134, #233d54); }
-#masthead[data-view=homework] { background: radial-gradient(ellipse at 88% 18%, #526960, transparent 57%), linear-gradient(118deg, #102634, #20434b); }
-#masthead[data-view=settings] { background: radial-gradient(ellipse at 83% 14%, #44667a, transparent 55%), linear-gradient(118deg, #122131, #23394d); }
 [data-object] { pointer-events: none; }
 [data-object] .desk-model { transform: rotateX(12deg) rotateY(-22deg) rotateZ(5deg); }
 [data-object=week] .desk-model { width: 104px; left: calc(50% - 52px); }
@@ -873,6 +873,98 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
 .school-dial::after { content: ""; position: absolute; inset: calc(50% - 2.5px); border-radius: 50%; background: #20494f; }
 .tab[aria-current] svg { transform: translateY(-1px); filter: drop-shadow(0 1px 0 rgba(244,255,253,.36)); }
 .switch span { background: linear-gradient(145deg,#fff,#e2e8e8); box-shadow: inset 0 1px #fff,0 2px 1px #43586266,0 3px 4px #223a4838; }
+/* The daily lesson is the brightest surface. Times, rooms and controls retain
+   consistent positions as the user moves from the daily to the weekly view. */
+#masthead { min-height: 176px; border-radius: 25px; }
+.masthead--desk .class-badge { background: rgba(8,31,42,.75); color: #d3fff2; border-color: #9aced069; }
+.masthead--desk .eyebrow { color: #ecf5f4; text-shadow: 0 1px 3px #102533; }
+#masthead h1 { text-shadow: 0 2px 12px rgba(7,25,32,.32); }
+.home-days { margin-top: 12px; }
+.home-days button[aria-pressed=true] { box-shadow: inset 0 1px 0 var(--line),0 2px 6px rgba(8,24,39,.2); }
+.hero {
+  --hero-ink: #103a3e; --hero-muted: #295459;
+  background: linear-gradient(112deg,#c8f6df 0%,#a7e4d7 55%,#94ced1 100%);
+  border-color: #d7ffee; border-radius: 26px; padding: clamp(16px,4vw,25px);
+  box-shadow: 0 13px 35px rgba(3,27,34,.24),inset 0 1px #effff6;
+}
+.hero-orbits {
+  top: -105px; right: -72px; width: 228px; height: 224px; border: 0; border-radius: 0; box-shadow: none;
+  background: repeating-radial-gradient(ellipse at 68% 28%,transparent 0 9px,rgba(26,104,97,.16) 10px,transparent 11px 16px);
+  transform: rotate(12deg);
+  -webkit-mask-image: linear-gradient(210deg,#000 40%,transparent 83%);
+  mask-image: linear-gradient(210deg,#000 40%,transparent 83%);
+}
+.hero-status { background: #193f41; color: #e0fff1; border: 0; font-size: .77rem; }
+.hero-text { margin-top: 10px; }
+.hero-index { letter-spacing: .012em; font-weight: 640; }
+.hero h2 { font-size: clamp(1.95rem,8vw,3rem); color: #133a3f; }
+.hero .group-row { background: #ffffff52; border-color: #517c784c; border-radius: 13px; padding: 9px 10px; }
+.hero .group-row .subject { color: #133a3f; }
+.hero .group-label { color: #1d5e51; }
+.hero .group-row:nth-child(2) .group-label { color: #294d6b; }
+.hero .hero-timer {
+  border: 0; border-top: 1px solid #376e6554; border-radius: 0; margin-top: 14px;
+  padding: 11px 0 0; background: transparent; box-shadow: none; align-items: center;
+}
+.hero-timer strong { color: #113d42; font-size: clamp(2.15rem,9vw,3rem); line-height: 1; letter-spacing: -.055em; }
+.hero-timer span { font-weight: 650; color: #244e50; }
+.hero .progress { height: 5px; background: #45776d38; }
+.hero .progress div { background: linear-gradient(90deg,#1d635c,#277c66); }
+.metadata .room { font-weight: 680; color: var(--ink); }
+.hero .metadata .room { color: #1a4c4e; }
+.lesson {
+  position: relative; grid-template-columns: minmax(47px,auto) minmax(0,1fr) 28px;
+  column-gap: 12px; padding: 14px 12px; border-radius: 17px;
+}
+.lesson .lesson-time {
+  grid-area: 1/1; display: flex; flex-direction: column; align-self: stretch; align-items: flex-start;
+  padding: 0 11px 0 0; border-radius: 0; border-right: 1px solid var(--divider);
+  background: transparent; font-size: .82rem; font-weight: 550; color: var(--subtle);
+}
+.lesson-time strong { font-size: 1.03rem; color: var(--ink); letter-spacing: -.035em; }
+.lesson-time > span { position: absolute; clip-path: inset(50%); }
+.lesson .lesson-content { grid-area: 1/2 / auto/4; min-width: 0; }
+.lesson .subject-art { grid-area: 1/3; justify-self: end; width: 26px; height: 26px; border-radius: 8px; }
+.lesson .subject-art .icon { width: 17px; height: 17px; }
+.lesson-info { padding-right: 32px; min-height: 21px; }
+.lesson .group-list { margin-top: 4px; }
+.lesson .subject { font-size: 1.1rem; line-height: 1.18; }
+.lesson.active { background: linear-gradient(100deg,var(--chip),transparent),var(--glass); }
+.section-title h2, .hw-form h2 { font-size: 1.32rem; letter-spacing: -.04em; }
+.change-summary ul { list-style: none; padding: 0; }
+.change-summary li { padding-left: 11px; border-left: 2px solid var(--accent); }
+.change-summary li + li { margin-top: 7px; }
+.change-summary h2 .icon, .notebook-title .icon { color: var(--accent); }
+.hw-form { padding: clamp(16px,4vw,23px); gap: 16px; }
+.notebook-title { display: flex; align-items: center; gap: 9px; }
+.notebook-title .icon { background: var(--chip); width: 33px; height: 33px; padding: 7px; border-radius: 10px; }
+.hw-form textarea { min-height: 95px; line-height: 1.45; }
+.hw-form .primary { padding-inline: 21px; }
+.hw-card { border-left: 3px solid var(--accent); }
+.hw-card.is-done { border-left-color: var(--divider); }
+button[data-preference=theme] { display: grid; justify-items: center; gap: 7px; padding: 8px 4px; }
+.theme-sample {
+  display: block; position: relative; width: min(100%,74px); height: 34px; border-radius: 7px;
+  overflow: hidden; border: 1px solid #5b787d70; background: #e9f2f1; box-shadow: 0 2px 3px #10273120;
+}
+.theme-sample::before { content: ""; position: absolute; inset: 5px 6px auto; height: 10px; border-radius: 3px; background: #a4d5c6; }
+.theme-sample i { position: absolute; inset: 20px 19px auto 6px; height: 3px; border-radius: 2px; background: #adc1c4; }
+.theme-sample i::after { content: ""; display: block; margin-top: 5px; width: 66%; height: 2px; background: inherit; }
+[data-value=dark] .theme-sample { background: #183240; }
+[data-value=dark] .theme-sample i { background: #78959d; }
+[data-value=system] .theme-sample { background: linear-gradient(110deg,#e9f2f1 49%,#183240 50%); }
+.overview { display: contents; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .shell { display: grid; grid-template-columns: minmax(270px,.85fr) minmax(0,1.5fr); max-width: 1160px;
+    align-items: start; gap: 0 clamp(20px,3vw,42px); padding-top: 44px; }
+  .overview { display: block; position: sticky; top: 32px; grid-column: 1; grid-row: 1 / span 2; }
+  .overview .tabs { position: relative; left: auto; bottom: auto; width: 100%; max-width: none; transform: none; margin-top: 12px; }
+  #masthead { grid-template-columns: 1fr; min-height: 320px; align-content: end; padding: 24px; margin: 0; }
+  #masthead h1 { max-width: 100%; }
+  #masthead .desk-scene { grid-area: auto; position: absolute; right: 20px; top: 14px; width: 140px; }
+  .shell > .notice, .shell > section { grid-column: 2; }
+  .home-days, .settings-title:first-child { margin-top: 0; }
+}
 </style>
   <title>Расписание · 7 «И»</title>
 </head>
@@ -889,34 +981,51 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     </div>
   </div>
   <main class="shell">
-    <header id="masthead" class="masthead masthead--desk" data-view="home">
-      <p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="heading-date">Екатеринбург</span></p>
-      <span class="class-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zm4 3v5c3 3 9 3 12 0v-5m4-3v5"/></svg>7 «И» класс</span>
-      <h1 id="page-title">Сегодня</h1>
-      <button class="desk-scene" id="desk-scene" type="button" aria-controls="home-content" aria-label="Показать расписание на завтра">
-        <span class="desk-model" aria-hidden="true">
-          <span class="desk-cover"></span><span class="desk-paper"></span>
-          <span class="desk-face"><span class="desk-month"></span><span class="desk-date"></span>
-            <span class="desk-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="overview">
+      <header id="masthead" class="masthead masthead--desk" data-view="home">
+        <p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="heading-date">Екатеринбург</span></p>
+        <span class="class-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zm4 3v5c3 3 9 3 12 0v-5m4-3v5"/></svg>7 «И» класс</span>
+        <h1 id="page-title">Сегодня</h1>
+        <button class="desk-scene" id="desk-scene" type="button" aria-controls="home-content" aria-label="Показать расписание на завтра">
+          <span class="desk-model" aria-hidden="true">
+            <span class="desk-cover"></span><span class="desk-paper"></span>
+            <span class="desk-face"><span class="desk-month"></span><span class="desk-date"></span>
+              <span class="desk-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </span>
+            <span class="desk-binding"><i></i><i></i><i></i></span><span class="desk-pencil"></span>
           </span>
-          <span class="desk-binding"><i></i><i></i><i></i></span><span class="desk-pencil"></span>
-        </span>
-      </button>
-      <div class="desk-scene" data-object="week" hidden role="img" aria-label="Уроки по дням недели">
-        <span class="desk-model" aria-hidden="true"><span class="monitor-foot"></span><span class="monitor-neck"></span>
-          <span class="monitor-frame"><span class="monitor-display"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
-        </span>
-      </div>
-      <div class="desk-scene" data-object="homework" hidden aria-hidden="true">
-        <span class="desk-model"><span class="journal-cover"></span><span class="journal-leaf"></span>
-          <span class="journal-ribbon"></span><span class="desk-pencil"></span></span>
-      </div>
-      <div class="desk-scene" data-object="settings" hidden aria-hidden="true">
-        <span class="desk-model"><span class="mixer-case"></span><span class="mixer-panel">
-          <i class="mixer-track"></i><i class="mixer-track"></i><i class="mixer-track"></i>
-        </span></span>
-      </div>
-    </header>
+        </button>
+        <div class="desk-scene" data-object="week" hidden role="img" aria-label="Уроки по дням недели">
+          <span class="desk-model" aria-hidden="true"><span class="monitor-foot"></span><span class="monitor-neck"></span>
+            <span class="monitor-frame"><span class="monitor-display"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+          </span>
+        </div>
+        <div class="desk-scene" data-object="homework" hidden aria-hidden="true">
+          <span class="desk-model"><span class="journal-cover"></span><span class="journal-leaf"></span>
+            <span class="journal-ribbon"></span><span class="desk-pencil"></span></span>
+        </div>
+        <div class="desk-scene" data-object="settings" hidden aria-hidden="true">
+          <span class="desk-model"><span class="mixer-case"></span><span class="mixer-panel">
+            <i class="mixer-track"></i><i class="mixer-track"></i><i class="mixer-track"></i>
+          </span></span>
+        </div>
+      </header>
+      <nav class="tabs glass" aria-label="Основная навигация">
+        <div class="tab-indicator" aria-hidden="true"></div>
+        <button type="button" class="tab" data-screen="home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Главная
+        </button>
+        <button type="button" class="tab" data-screen="week">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>Расписание
+        </button>
+        <button type="button" class="tab" data-screen="homework" aria-label="ДЗ, домашние задания">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>ДЗ
+        </button>
+        <button type="button" class="tab" data-screen="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 1-2h4l1 2 2 1 2 .1 2 3.4-1.1 2v3l1.1 2-2 3.4-2 .1-2 1-1 2h-4l-1-2-2-1-2-.1-2-3.4 1.1-2v-3L3 8.5l2-3.4 2-.1z"/><circle cx="12" cy="12" r="3.1"/></svg>Настройки
+        </button>
+      </nav>
+    </div>
     <p class="notice" id="notice" role="status" hidden></p>
     <section id="home" aria-labelledby="page-title">
       <div class="choices home-days glass" role="group" aria-label="День расписания">
@@ -932,7 +1041,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     <section id="week" aria-labelledby="page-title" hidden></section>
     <section id="homework" aria-labelledby="page-title" hidden>
       <form id="hw-form" class="hw-form glass" autocomplete="off">
-        <h2 id="hw-form-title">Записать задание</h2>
+        <h2 class="notebook-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 10-10 4 4L9 19l-5 1zm8-8 4 4"/></svg><span id="hw-form-title">Записать задание</span></h2>
         <label>Предмет <input name="subject" maxlength="80" placeholder="Например, математика"></label>
         <label>Что задали <textarea name="task" maxlength="4000" rows="3" required placeholder="Например, №217 и №218"></textarea></label>
         <div class="hw-date-field">
@@ -964,21 +1073,7 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     </section>
     <section id="settings" aria-labelledby="page-title" hidden></section>
   </main>
-  <nav class="tabs glass" aria-label="Основная навигация">
-    <div class="tab-indicator" aria-hidden="true"></div>
-    <button type="button" class="tab" data-screen="home" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Главная
-    </button>
-    <button type="button" class="tab" data-screen="week">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>Расписание
-    </button>
-    <button type="button" class="tab" data-screen="homework" aria-label="ДЗ, домашние задания">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>ДЗ
-    </button>
-    <button type="button" class="tab" data-screen="settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 1-2h4l1 2 2 1 2 .1 2 3.4-1.1 2v3l1.1 2-2 3.4-2 .1-2 1-1 2h-4l-1-2-2-1-2-.1-2-3.4 1.1-2v-3L3 8.5l2-3.4 2-.1z"/><circle cx="12" cy="12" r="3.1"/></svg>Настройки
-    </button>
-  </nav>
+
 <script type="application/json" id="embedded-schedule">{"version": 1, "className": "7 «И»", "timeZone": "Asia/Yekaterinburg", "source": "https://raspisanie.nikasoft.ru/52013112.html", "updatedAt": "2026-12-01T05:17:00+00:00", "publishedAt": "2026-12-01T08:48:20+05:00", "days": {"2026-11-30": {"holiday": true, "lessons": []}, "2026-12-01": {"holiday": false, "lessons": [{"slot": 7, "number": 1, "start": 47400, "end": 49800, "changed": false, "entries": [{"subject": "Физ.культ.", "group": null, "teacher": "Галюдинов Т.М.", "room": "с.зал", "cancelled": false}]}, {"slot": 8, "number": 2, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}, {"slot": 9, "number": 3, "start": 54000, "end": 56400, "changed": true, "entries": [{"subject": "Осн. HTML", "group": "1 группа", "teacher": "Черкашина А.С.", "room": "3019/1 IT", "cancelled": false}, {"subject": "Информатика", "group": "2 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}]}, {"slot": 10, "number": 4, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "Геометрия", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 11, "number": 5, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "ВиС", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 12, "number": 6, "start": 63300, "end": 65700, "changed": false, "entries": [{"subject": "История", "group": null, "teacher": "Балобанова И.В.", "room": "4031", "cancelled": false}]}, {"slot": 13, "number": 7, "start": 66000, "end": 68400, "changed": false, "entries": [{"subject": "География", "group": null, "teacher": "Смирнова С.В.", "room": "мульти", "cancelled": false}]}]}, "2026-12-02": {"holiday": false, "lessons": [{"slot": 8, "number": 2, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "Ин-яз", "group": "1 группа", "teacher": "Красникова А.С.", "room": "2073", "cancelled": false}, {"subject": "Ин-яз", "group": "2 группа", "teacher": "Мансурова А.Д.", "room": "3002", "cancelled": false}]}, {"slot": 9, "number": 3, "start": 54000, "end": 56400, "changed": false, "entries": [{"subject": "Алгебра", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 10, "number": 4, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}, {"slot": 11, "number": 5, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "Основы ИИ", "group": "1 группа", "teacher": "Карнаухов В.В.", "room": "4035 IT", "cancelled": false}, {"subject": "Труд", "group": "2 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}]}, {"slot": 12, "number": 6, "start": 63300, "end": 65700, "changed": false, "entries": [{"subject": "История", "group": null, "teacher": "Балобанова И.В.", "room": "4031", "cancelled": false}]}, {"slot": 13, "number": 7, "start": 66000, "end": 68400, "changed": false, "entries": [{"subject": "География", "group": null, "teacher": "Смирнова С.В.", "room": "мульти", "cancelled": false}]}]}, "2026-12-03": {"holiday": false, "lessons": [{"slot": 7, "number": 1, "start": 47400, "end": 49800, "changed": false, "entries": [{"subject": "Труд", "group": "1 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}, {"subject": "Ин-яз", "group": "2 группа", "teacher": "Мансурова А.Д.", "room": "3002", "cancelled": false}]}, {"slot": 8, "number": 2, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "ИЗО", "group": null, "teacher": "Разумова Ю.Х.", "room": "1043", "cancelled": false}]}, {"slot": 9, "number": 3, "start": 54000, "end": 56400, "changed": false, "entries": [{"subject": "Алгебра", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 10, "number": 4, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "Информатика", "group": "1 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}, {"subject": "Осн. HTML", "group": "2 группа", "teacher": "Степанова Е.А.", "room": "3019/1 IT", "cancelled": false}]}, {"slot": 11, "number": 5, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}, {"slot": 12, "number": 6, "start": 63300, "end": 65700, "changed": false, "entries": [{"subject": "Литература", "group": null, "teacher": "Рыльских Т.Ф.", "room": "2079", "cancelled": false}]}]}, "2026-12-04": {"holiday": false, "lessons": [{"slot": 6, "number": 6, "start": 44700, "end": 47100, "changed": false, "entries": [{"subject": "Труд", "group": "1 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}, {"subject": "Основы ИИ", "group": "2 группа", "teacher": "Карнаухов В.В.", "room": "4035 IT", "cancelled": false}]}, {"slot": 7, "number": 7, "start": 47400, "end": 49800, "changed": false, "entries": [{"subject": "Физика", "group": null, "teacher": "Антипина А.В.", "room": "3039", "cancelled": false}]}, {"slot": 8, "number": 8, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "Геометрия", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 9, "number": 9, "start": 54000, "end": 56400, "changed": false, "entries": [{"subject": "Ин-яз", "group": "1 группа", "teacher": "Красникова А.С.", "room": "2073", "cancelled": false}, {"subject": "Ин-яз", "group": "2 группа", "teacher": "Мансурова А.Д.", "room": "3002", "cancelled": false}]}, {"slot": 10, "number": 10, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "История", "group": null, "teacher": "Балобанова И.В.", "room": "4031", "cancelled": false}]}, {"slot": 11, "number": 11, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}]}, "2026-12-05": {"holiday": false, "lessons": []}, "2026-12-06": {"holiday": false, "lessons": []}}}</script>
 <script>
 /* Calendar and timeline operations use civil dates in the school's timezone. */
@@ -1229,14 +1324,14 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     var room = entry.room ? "Каб. " + entry.room : (hero ? "Кабинет не указан" : "");
     return '<div class="metadata">' +
       (teacher ? '<span>' + (hero ? icon("person") : "") + html(teacher) + '</span>' : "") +
-      (room ? '<span>' + icon("pin") + html(room) + '</span>' : "") + '</div>';
+      (room ? '<span class="room">' + icon("pin") + html(room) + '</span>' : "") + '</div>';
   }
 
-  function groupRows(entries, hero) {
+  function groupRows(entries, hero, titleShowsSubject) {
     return '<div class="group-list' + (entries.length === 2 ? ' group-list--paired' : '') + '">' + entries.map(function (entry) {
       return '<div class="group-row' + (entry.cancelled ? ' cancelled' : '') + '">' +
         (entry.group ? '<span class="group-label">' + html(entry.group) + '</span>' : "") +
-        '<p class="subject">' + html(entry.subject) + '</p>' +
+        (titleShowsSubject ? '' : '<p class="subject">' + html(entry.subject) + '</p>') +
         (entry.cancelled ? '<span class="group-label">Занятия нет</span>' : metadata(entry, hero)) + '</div>';
     }).join("") + '</div>';
   }
@@ -1249,9 +1344,10 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
       var art = subjectArt(lesson.entries[0].subject);
       return '<article class="lesson glass' + (active ? ' active' : '') +
         (done ? ' completed' : '') + (cancelled ? ' cancelled-lesson' : '') + '">' +
+        '<div class="lesson-time"><strong>' + bell(lesson.start) + '</strong><span>–</span>' + bell(lesson.end) + '</div>' +
         '<span class="subject-art ' + art[1] + '">' + icon(art[0]) + '</span>' +
         '<div class="lesson-content"><div class="lesson-info"><span class="lesson-index">' + lesson.number + '-й урок</span>' +
-        '<span class="lesson-time">' + range(lesson) + '</span></div>' +
+        '</div>' +
         groupRows(lesson.entries, false) +
         (active || lesson.changed || done ? '<div class="tags">' + (active ? '<span>Сейчас</span>' : '') +
           (lesson.changed ? '<span>Изменение</span>' : '') + (done ? '<span>Завершён</span>' : '') + '</div>' : '') +
@@ -1269,10 +1365,13 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     var active = state.mode === "live";
     var duringBreak = state.mode === "break";
     var lead = active ? "Идёт урок" : duringBreak ? "Перемена" : "До начала занятий";
-    var title = duringBreak ? "Следующий урок" :
-      lesson.entries.length === 1 ? html(lesson.entries[0].subject) : "Уроки по группам";
-    var details = lesson.entries.length > 1 || lesson.entries[0].group || duringBreak ?
-      groupRows(lesson.entries, true) : metadata(lesson.entries[0], true);
+    var sharedSubject = lesson.entries.every(function (entry) {
+      return !entry.cancelled && entry.subject === lesson.entries[0].subject;
+    });
+    var title = sharedSubject ? html(lesson.entries[0].subject) :
+      (duringBreak ? "Следующие уроки по группам" : "Уроки по группам");
+    var details = lesson.entries.length > 1 || lesson.entries[0].group ?
+      groupRows(lesson.entries, true, sharedSubject) : metadata(lesson.entries[0], true);
     return '<article class="hero"><div class="hero-orbits" aria-hidden="true"></div>' +
       '<div class="hero-top"><span class="hero-status"><i></i>' + lead + '</span>' +
       (duringBreak ? '<span class="hero-icon">' + icon("coffee") + '</span>' :
@@ -1535,7 +1634,8 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   function choices(name, options) {
     return '<div class="choices">' + options.map(function (option) {
       return '<button type="button" data-preference="' + name + '" data-value="' + html(option[0]) +
-        '" aria-pressed="' + (preferences[name] === option[0]) + '">' + option[1] + '</button>';
+        '" aria-pressed="' + (preferences[name] === option[0]) + '">' +
+        (name === "theme" ? '<span class="theme-sample" aria-hidden="true"><i></i></span>' : '') + option[1] + '</button>';
     }).join("") + '</div>';
   }
 

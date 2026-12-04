@@ -45,4 +45,6 @@ if count != 1:
     raise ValueError("Expected exactly one embedded schedule in index.html.")
 (public / "index.html").write_text(page, encoding="utf-8")
 shutil.copyfile("DC2BD5C3-8129-45B5-A17C-341C53F2E84D.png", public / "apple-touch-icon.png")
+(public / "assets").mkdir(exist_ok=True)
+shutil.copyfile("assets/ural-dusk.webp", public / "assets/ural-dusk.webp")
 (public / ".nojekyll").touch()

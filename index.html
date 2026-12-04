@@ -593,6 +593,121 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
 .hw-card .hw-due { color: var(--subtle); font-size: .78rem; margin: 0 0 7px; }
 .hw-card .hw-due.is-overdue { color: var(--ink); font-weight: 700; }
 @media (max-width: 360px) { .hw-card .hw-button { padding-inline: 9px; } }
+/* A desk calendar made of stacked leaves, metallic rings and a lacquered pencil. */
+.masthead--desk {
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 33%, 172px);
+  align-content: center;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 164px;
+  margin-bottom: 12px;
+  gap: 7px 4px;
+  padding: 18px clamp(14px, 4vw, 24px);
+  border-radius: 27px;
+  color: #f4fcff;
+  border: 1px solid rgba(148, 212, 219, .34);
+  background: radial-gradient(ellipse at 87% 22%, #387176, transparent 53%),
+              linear-gradient(118deg, #101e34, #19384b 66%, #235557);
+  box-shadow: inset 0 1px rgba(225, 255, 255, .16), var(--shadow);
+}
+.masthead--desk::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 30% -19% -85% 22%;
+  background-image: linear-gradient(rgba(159, 238, 224, .13) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(159, 238, 224, .13) 1px, transparent 1px);
+  background-size: 23px 23px;
+  transform: perspective(165px) rotateX(56deg) rotateZ(-11deg);
+  pointer-events: none;
+}
+.masthead--desk .class-badge { grid-area: 1 / 1; justify-self: start; color: #a7f1df; border-color: #487276; background: #1a3b46; padding: 4px 8px; }
+.masthead--desk h1 { grid-area: 2 / 1; font-size: clamp(2.1rem, 9.5vw, 3.65rem); line-height: 1.07; }
+.masthead--desk .eyebrow { grid-area: 3 / 1; min-height: 0; color: #c4dce6; }
+.masthead--desk .eyebrow .icon { display: none; }
+.desk-scene {
+  position: relative;
+  grid-area: 1 / 2 / 4 / 3;
+  width: 100%; height: 128px;
+  perspective: 470px;
+  background: transparent;
+  border-radius: 18px;
+  padding: 0;
+  touch-action: manipulation;
+}
+.desk-scene::before {
+  content: ""; position: absolute; inset: 78% 6% 1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(3, 17, 26, .75), transparent 70%);
+  transform: rotate(-8deg);
+}
+.desk-model {
+  position: absolute; top: 16%; left: calc(50% - 46px);
+  width: 92px; height: 94px;
+  -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
+  transform: rotateX(15deg) rotateY(-23deg) rotateZ(9deg);
+  transition: transform .48s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.desk-scene[data-tomorrow] .desk-model { transform: rotateX(10deg) rotateY(-12deg) rotateZ(-6deg); }
+:root[data-motion=on] .desk-scene:active .desk-model { transform: rotateX(27deg) rotateY(-32deg) rotateZ(2deg); }
+:root[data-motion=off] .desk-scene:active { transform: none; }
+.desk-cover, .desk-paper, .desk-face { position: absolute; inset: 0; border-radius: 10px; }
+.desk-cover {
+  inset: -2px; background: linear-gradient(145deg, #a5e8df, #267976 55%, #154548);
+  border: 1px solid #65aba4; transform: translate3d(0, 5px, -10px);
+  box-shadow: 0 2px 0 #123a40, -2px 4px 5px #152e34;
+}
+.desk-paper {
+  background: repeating-linear-gradient(to bottom, #c0d8d6 0 1px, #92afaf 1px 2px);
+  border: 1px solid #a7c7c8; transform: translate3d(0, 4px, -4px);
+  box-shadow: 0 2px 0 #acc3c3, 0 4px 0 #6c989c;
+}
+.desk-face {
+  display: grid; align-content: start; justify-items: center;
+  background: linear-gradient(120deg, #fffef4 15%, #edf6ee 68%, #cfe3e0);
+  color: #173d48;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 1px 0 #9fb6b5;
+  transform: translateZ(2px);
+}
+.desk-month {
+  display: block; width: 100%; border-radius: 10px 10px 0 0;
+  padding: 10px 0 3px; border-bottom: 1px solid #63b2ab;
+  background: linear-gradient(110deg, #a6f1dc, #68c9ba);
+  color: #164b4d; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase;
+}
+.desk-date { font-size: 50px; font-variant-numeric: tabular-nums; line-height: 1; font-weight: 800; letter-spacing: -.075em; padding-right: .07em; }
+.desk-marks { display: flex; gap: 3px; margin-top: 3px; }
+.desk-marks i { width: 6px; height: 3px; border-radius: 2px; background: #aac3be; }
+.desk-marks i.current { background: #196e68; }
+.desk-binding {
+  display: flex; justify-content: space-between;
+  position: absolute; inset: -7px 13px auto; transform: translateZ(5px);
+}
+.desk-binding i {
+  width: 6px; height: 15px; border-radius: 4px;
+  background: linear-gradient(90deg, #507277, #e4f8ed 40%, #a4bdbe 66%, #42656d);
+  box-shadow: 1px 2px 1px rgba(10,45,48,.58);
+}
+.desk-pencil {
+  position: absolute; left: 103%; bottom: -3%; width: 8px; height: 79px;
+  border-radius: 3px 3px 0 0;
+  transform: translateZ(5px) rotateZ(14deg);
+  background: linear-gradient(to bottom, #dfabaa 0 8%, #a4b9b8 8% 12%, transparent 12%),
+              linear-gradient(90deg, #378a85, #c3f6db 38%, #7ed4b2 42% 72%, #429e8e 73%);
+  box-shadow: 3px 3px 4px rgba(11, 34, 41, .32);
+}
+.desk-pencil::after {
+  content: ""; position: absolute; top: 99%; left: 0; width: 100%; height: 12px;
+  background: linear-gradient(#e9c39d 63%, #2b3d45 64%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+@media (max-width: 360px) {
+  .masthead--desk { grid-template-columns: minmax(0, 1fr) 102px; padding: 13px; }
+  .desk-model { left: calc(50% - 49px); }
+}
 </style>
   <title>Расписание · 7 «И»</title>
 </head>
@@ -608,10 +723,19 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
     </div>
   </div>
   <main class="shell">
-    <header class="masthead">
+    <header id="masthead" class="masthead masthead--desk">
       <p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="heading-date">Екатеринбург</span></p>
       <span class="class-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zm4 3v5c3 3 9 3 12 0v-5m4-3v5"/></svg>7 «И» класс</span>
       <h1 id="page-title">Сегодня</h1>
+      <button class="desk-scene" id="desk-scene" type="button" aria-controls="home-content" aria-label="Показать расписание на завтра">
+        <span class="desk-model" aria-hidden="true">
+          <span class="desk-cover"></span><span class="desk-paper"></span>
+          <span class="desk-face"><span class="desk-month"></span><span class="desk-date"></span>
+            <span class="desk-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </span>
+          <span class="desk-binding"><i></i><i></i><i></i></span><span class="desk-pencil"></span>
+        </span>
+      </button>
     </header>
     <p class="notice" id="notice" role="status" hidden></p>
     <section id="home" aria-labelledby="page-title">
@@ -1060,8 +1184,29 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
       '<h2 id="changes-heading">' + icon("calendar") + 'Что поменялось</h2>' + content + '</aside>';
   }
 
+  var desk = document.getElementById("desk-scene");
+  var deskMonth = new Intl.DateTimeFormat("ru-RU", { month: "long", timeZone: "UTC" });
+  desk.addEventListener("click", function () {
+    var next = homeDay === "today" ? "tomorrow" : "today";
+    document.querySelector('[data-home-day="' + next + '"]').click();
+  });
+
   function home(clock) {
     var target = homeDay === "tomorrow" ? S.addDays(clock.date, 1) : clock.date;
+    if (desk.dataset.dateKey !== target) {
+      var date = S.civilDate(target);
+      desk.dataset.dateKey = target;
+      desk.querySelector(".desk-date").textContent = String(date.getUTCDate());
+      desk.querySelector(".desk-month").textContent = deskMonth.format(date);
+      desk.querySelectorAll(".desk-marks i").forEach(function (mark, index) {
+        mark.classList.toggle("current", index === (date.getUTCDay() + 6) % 7);
+      });
+    }
+    var tomorrow = homeDay === "tomorrow";
+    if (desk.hasAttribute("data-tomorrow") !== tomorrow) {
+      desk.toggleAttribute("data-tomorrow", tomorrow);
+      desk.setAttribute("aria-label", tomorrow ? "Показать расписание на сегодня" : "Показать расписание на завтра");
+    }
     var title = document.getElementById("page-title");
     var titleText = homeDay === "tomorrow" ? "Завтра" : "Сегодня";
     if (title.textContent !== titleText) title.textContent = titleText;
@@ -1401,6 +1546,8 @@ h1 { grid-column: 1 / -1; font-size: clamp(2.15rem, 10vw, 3.65rem); line-height:
   function changeScreen(name) {
     if (name === currentScreen) return;
     currentScreen = name;
+    desk.hidden = name !== "home";
+    document.getElementById("masthead").classList.toggle("masthead--desk", name === "home");
     if (name === "week") selectedDay = "";
     document.getElementById("page-title").textContent = titles[name];
     sections.forEach(function (section) {

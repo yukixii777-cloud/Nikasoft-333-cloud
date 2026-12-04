@@ -152,7 +152,7 @@ def convert(export):
                 start, end = map(minutes, times)
                 if start >= end:
                     raise ValueError(f"Invalid bell interval for {day} slot {slot}")
-                lessons.append(dict(slot=slot, number=slot, start=start, end=end, changed=changed, entries=groups))
+                lessons.append(dict(slot=slot, number=slot, start=start, end=end, changed=changed, explicit_cancel=raw["s"] in ("F", ["F"]), entries=groups))
         # The source keeps absolute numbering on days with lessons before the second shift.
         if export.get("SECOND_RELATIVE") and shift > 1 and all(lesson["slot"] >= shift for lesson in lessons):
             for lesson in lessons:
@@ -259,16 +259,21 @@ def schedule_changes(previous, days, today):
     return combined[:MAX_CHANGES]
 
 
+def find_export():
+    link = ExportLink()
+    link.feed(download(SOURCE, max_bytes=1024 * 1024))
+    if not link.url:
+        raise ValueError("Schedule export URL was not found on the school page")
+    return link.url
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("public/data/schedule.json"))
     parser.add_argument("--previous-url")
     args = parser.parse_args()
-    link = ExportLink()
-    link.feed(download(SOURCE, max_bytes=1024 * 1024))
-    if not link.url:
-        raise ValueError("Schedule export URL was not found on the school page")
-    export = parse_export(download(link.url))
+    export_url = find_export()
+    export = parse_export(download(export_url))
     days = convert(export)
     if args.output.exists():
         previous = json.loads(args.output.read_text(encoding="utf-8"))

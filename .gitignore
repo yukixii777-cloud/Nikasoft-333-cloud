@@ -1,0 +1,7 @@
+/public/
+/.env
+/.env.*
+!/.env.example
+.venv/
+__pycache__/
+*.sqlite3*

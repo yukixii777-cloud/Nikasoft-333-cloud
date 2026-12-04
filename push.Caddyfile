@@ -1,0 +1,5 @@
+{$PUSH_DOMAIN} {
+    reverse_proxy api:8000 {
+        header_up X-Device-IP {remote_host}
+    }
+}

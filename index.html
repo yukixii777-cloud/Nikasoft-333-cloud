@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Расписание">
   <meta name="description" content="Уроки и перемены 7 «И» класса">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=navy">
   <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=navy">
   <script>
@@ -125,12 +126,58 @@
         </div>
         <div id="hw-list" class="hw-list"></div>
       </section>
-      <section id="settings" aria-labelledby="page-title" hidden></section>
+      <section id="settings" aria-labelledby="page-title" hidden>
+        <div id="general-settings"></div>
+        <h2 class="settings-title" id="push-heading">Уведомления</h2>
+        <section class="setting glass push-panel" id="push-panel" aria-labelledby="push-heading">
+          <div class="push-row"><span class="setting-label" id="push-toggle-label">Push-уведомления</span>
+            <button class="switch" id="push-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="push-toggle-label" disabled><span></span></button>
+          </div>
+          <p class="setting-note push-status" id="push-status" role="status">Проверяем поддержку…</p>
+          <details id="push-ios-install" class="push-install" hidden><summary>Как включить уведомления на iPhone</summary>
+            <ol><li>В Safari нажми «Поделиться».</li><li>Выбери «На экран Домой».</li><li>Открой приложение с экрана «Домой».</li><li>Перейди в «Настройки» → «Уведомления».</li><li>Включи уведомления и разреши их получение.</li></ol>
+            <p>Нужна iOS или iPadOS 16.4 и новее.</p>
+          </details>
+          <details id="push-other-install" class="push-install" hidden><summary>Установить приложение</summary>
+            <p>В меню браузера выбери «Установить приложение» или «На главный экран», если этот пункт доступен.</p>
+          </details>
+          <div class="push-options">
+            <label class="push-row">Перед уроком<span class="push-switch"><input type="checkbox" name="reminder"><i aria-hidden="true"></i></span></label>
+            <label class="push-row push-time">Напоминать заранее<select name="lead">
+              <option value="1">За 1 минуту</option>
+              <option value="5">За 5 минут</option>
+              <option value="10">За 10 минут</option>
+              <option value="15">За 15 минут</option>
+              <option value="30">За 30 минут</option>
+            </select></label>
+            <label class="push-row">Изменения расписания<span class="push-switch"><input type="checkbox" name="change"><i aria-hidden="true"></i></span></label>
+            <label class="push-row">Окончание урока<span class="push-switch"><input type="checkbox" name="end"><i aria-hidden="true"></i></span></label>
+            <label class="push-row">Расписание на сегодня<span class="push-switch"><input type="checkbox" name="morning"><i aria-hidden="true"></i></span></label>
+            <label class="push-row push-time">Время утренней сводки<input type="time" name="morningTime" required></label>
+            <label class="push-row">Расписание на завтра<span class="push-switch"><input type="checkbox" name="evening"><i aria-hidden="true"></i></span></label>
+            <label class="push-row push-time">Время вечерней сводки<input type="time" name="eveningTime" required></label>
+            <label class="push-row">Отмена занятий<span class="push-switch"><input type="checkbox" name="cancel"><i aria-hidden="true"></i></span></label>
+          </div>
+          <div class="push-options">
+            <label class="push-row">Тихий режим<span class="push-switch"><input type="checkbox" name="quiet"><i aria-hidden="true"></i></span></label>
+            <div class="quiet-times">
+              <label>С <input type="time" name="quietStart" required></label>
+              <label>До <input type="time" name="quietEnd" required></label>
+            </div>
+            <p class="setting-note">Время Екатеринбурга. При одинаковых значениях тихий режим действует весь день.</p>
+          </div>
+          <div class="push-actions">
+            <button type="button" class="hw-button" id="push-test" disabled>Тестовое уведомление</button>
+            <button type="button" class="hw-button" id="push-reconnect" hidden>Подключить заново</button>
+          </div>
+        </section>
+      </section>
     </div>
   </main>
 
 <script type="application/json" id="embedded-schedule">{"version": 1, "className": "7 «И»", "timeZone": "Asia/Yekaterinburg", "source": "https://raspisanie.nikasoft.ru/52013112.html", "updatedAt": "2026-12-01T05:17:00+00:00", "publishedAt": "2026-12-01T08:48:20+05:00", "days": {"2026-11-30": {"holiday": true, "lessons": []}, "2026-12-01": {"holiday": false, "lessons": [{"slot": 7, "number": 1, "start": 47400, "end": 49800, "changed": false, "entries": [{"subject": "Физ.культ.", "group": null, "teacher": "Галюдинов Т.М.", "room": "с.зал", "cancelled": false}]}, {"slot": 8, "number": 2, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}, {"slot": 9, "number": 3, "start": 54000, "end": 56400, "changed": true, "entries": [{"subject": "Осн. HTML", "group": "1 группа", "teacher": "Черкашина А.С.", "room": "3019/1 IT", "cancelled": false}, {"subject": "Информатика", "group": "2 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}]}, {"slot": 10, "number": 4, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "Геометрия", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 11, "number": 5, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "ВиС", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 12, "number": 6, "start": 63300, "end": 65700, "changed": false, "entries": [{"subject": "История", "group": null, "teacher": "Балобанова И.В.", "room": "4031", "cancelled": false}]}, {"slot": 13, "number": 7, "start": 66000, "end": 68400, "changed": false, "entries": [{"subject": "География", "group": null, "teacher": "Смирнова С.В.", "room": "мульти", "cancelled": false}]}]}, "2026-12-02": {"holiday": false, "lessons": [{"slot": 8, "number": 2, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "Ин-яз", "group": "1 группа", "teacher": "Красникова А.С.", "room": "2073", "cancelled": false}, {"subject": "Ин-яз", "group": "2 группа", "teacher": "Мансурова А.Д.", "room": "3002", "cancelled": false}]}, {"slot": 9, "number": 3, "start": 54000, "end": 56400, "changed": false, "entries": [{"subject": "Алгебра", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 10, "number": 4, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}, {"slot": 11, "number": 5, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "Основы ИИ", "group": "1 группа", "teacher": "Карнаухов В.В.", "room": "4035 IT", "cancelled": false}, {"subject": "Труд", "group": "2 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}]}, {"slot": 12, "number": 6, "start": 63300, "end": 65700, "changed": false, "entries": [{"subject": "История", "group": null, "teacher": "Балобанова И.В.", "room": "4031", "cancelled": false}]}, {"slot": 13, "number": 7, "start": 66000, "end": 68400, "changed": false, "entries": [{"subject": "География", "group": null, "teacher": "Смирнова С.В.", "room": "мульти", "cancelled": false}]}]}, "2026-12-03": {"holiday": false, "lessons": [{"slot": 7, "number": 1, "start": 47400, "end": 49800, "changed": false, "entries": [{"subject": "Труд", "group": "1 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}, {"subject": "Ин-яз", "group": "2 группа", "teacher": "Мансурова А.Д.", "room": "3002", "cancelled": false}]}, {"slot": 8, "number": 2, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "ИЗО", "group": null, "teacher": "Разумова Ю.Х.", "room": "1043", "cancelled": false}]}, {"slot": 9, "number": 3, "start": 54000, "end": 56400, "changed": false, "entries": [{"subject": "Алгебра", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 10, "number": 4, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "Информатика", "group": "1 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}, {"subject": "Осн. HTML", "group": "2 группа", "teacher": "Степанова Е.А.", "room": "3019/1 IT", "cancelled": false}]}, {"slot": 11, "number": 5, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}, {"slot": 12, "number": 6, "start": 63300, "end": 65700, "changed": false, "entries": [{"subject": "Литература", "group": null, "teacher": "Рыльских Т.Ф.", "room": "2079", "cancelled": false}]}]}, "2026-12-04": {"holiday": false, "lessons": [{"slot": 6, "number": 6, "start": 44700, "end": 47100, "changed": false, "entries": [{"subject": "Труд", "group": "1 группа", "teacher": "Журба А.О.", "room": "3019/2 IT", "cancelled": false}, {"subject": "Основы ИИ", "group": "2 группа", "teacher": "Карнаухов В.В.", "room": "4035 IT", "cancelled": false}]}, {"slot": 7, "number": 7, "start": 47400, "end": 49800, "changed": false, "entries": [{"subject": "Физика", "group": null, "teacher": "Антипина А.В.", "room": "3039", "cancelled": false}]}, {"slot": 8, "number": 8, "start": 50700, "end": 53100, "changed": false, "entries": [{"subject": "Геометрия", "group": null, "teacher": "Томилова И.Г.", "room": "4026", "cancelled": false}]}, {"slot": 9, "number": 9, "start": 54000, "end": 56400, "changed": false, "entries": [{"subject": "Ин-яз", "group": "1 группа", "teacher": "Красникова А.С.", "room": "2073", "cancelled": false}, {"subject": "Ин-яз", "group": "2 группа", "teacher": "Мансурова А.Д.", "room": "3002", "cancelled": false}]}, {"slot": 10, "number": 10, "start": 57300, "end": 59700, "changed": false, "entries": [{"subject": "История", "group": null, "teacher": "Балобанова И.В.", "room": "4031", "cancelled": false}]}, {"slot": 11, "number": 11, "start": 60600, "end": 63000, "changed": false, "entries": [{"subject": "Рус.яз.", "group": null, "teacher": "Пушкарева С.Г.", "room": "4023", "cancelled": false}]}]}, "2026-12-05": {"holiday": false, "lessons": []}, "2026-12-06": {"holiday": false, "lessons": []}}}</script>
 <script src="./schedule.js"></script>
+<script src="./push-client.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

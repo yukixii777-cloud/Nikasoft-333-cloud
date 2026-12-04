@@ -1,0 +1,7 @@
+**
+!requirements-push.txt
+!push_server/
+!push_server/*.py
+!push_server/schema.sql
+!scripts/
+!scripts/update_schedule.py

@@ -313,3 +313,31 @@ h1 { font-size: clamp(1.7rem, 7.1vw, 2.85rem); line-height: 1.04; letter-spacing
   .masthead .desk-scene { position: absolute; width: 160px; top: 25px; right: 14px; grid-area: auto; transform: scale(1.13); }
   .tabs { position: relative; width: 100%; max-width: none; inset: auto; transform: none; margin-top: 10px; }
 }
+
+/* Notification settings share the existing graphite settings surfaces. */
+.push-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; min-height: 44px; font-size: .88rem; font-weight: 640; }
+.push-status { margin-top: 0; color: var(--accent); }
+.push-options { margin-top: 12px; padding-top: 5px; border-top: 1px solid var(--line); }
+.push-switch { position: relative; flex: none; width: 48px; height: 44px; }
+.push-switch input { position: absolute; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.push-switch i { position: absolute; inset: 9px 0; border-radius: 22px; background: var(--raised); border: 1px solid var(--line); }
+.push-switch i::after {
+  content: ""; position: absolute; width: 20px; height: 20px; top: 2px; left: 2px; border-radius: 50%;
+  background: #e9e7e2; box-shadow: 0 1px 5px #1a17186b; transition: transform .24s ease;
+}
+.push-switch input:checked + i { background: var(--accent); }
+.push-switch input:checked + i::after { transform: translateX(22px); }
+.push-switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 3px; }
+.push-options input[type=time], .push-options select {
+  min-width: 0; min-height: 44px; padding: 5px 8px; border-radius: 9px;
+  color: var(--ink); background: var(--field); border: 1px solid var(--line); font: inherit; font-size: 16px;
+}
+.push-time { padding-left: 9px; color: var(--muted); font-weight: 540; margin-bottom: 4px; }
+.quiet-times { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.quiet-times label { display: grid; gap: 3px; color: var(--muted); font-size: .81rem; }
+.quiet-times input { width: 100%; }
+.push-install { padding: 9px 10px; margin-top: 9px; border-radius: 10px; background: var(--violet-chip); color: var(--lilac); font-size: .84rem; line-height: 1.4; }
+.push-install summary { padding: 4px 0; cursor: pointer; font-weight: 690; }
+.push-install ol, .push-install p { margin: 6px 0 0; }
+.push-install ol { padding-left: 19px; }
+.push-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }

@@ -9,6 +9,7 @@
   var shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   var currentScreen = "home";
   var selectedDay = "";
+  var linkedDay = "";
   var homeDay = "today";
   var data = null;
   var syncing = false;
@@ -87,9 +88,12 @@
   };
   var weekSection = document.getElementById("week");
   var homeSection = document.getElementById("home-content");
-  var settingsSection = document.getElementById("settings");
+  var settingsSection = document.getElementById("general-settings");
   var headingDate = document.getElementById("heading-date");
   var notice = document.getElementById("notice");
+
+  var push = window.SchedulePush;
+  push.configureGroup(function () { return preferences.group; });
 
   function themes() {
     root.dataset.theme = preferences.theme;
@@ -371,6 +375,7 @@
     if (!data) return [];
     var today = S.schoolClock(new Date()).date;
     var dates = Object.keys(data.days).concat(today, S.addDays(today, 1));
+    if (linkedDay) dates.push(linkedDay);
     return Array.from(new Set(dates.map(S.weekStart))).sort();
   }
 
@@ -662,7 +667,7 @@
     document.querySelectorAll("[data-object]").forEach(function (scene) {
       scene.hidden = scene.dataset.object !== name;
     });
-    if (name === "week") selectedDay = "";
+    if (name === "week") selectedDay = linkedDay;
     document.getElementById("page-title").textContent = titles[name];
     sections.forEach(function (section) {
       document.getElementById(section).hidden = section !== name;
@@ -674,6 +679,7 @@
     document.querySelector(".tabs").style.setProperty("--tab", sections.indexOf(name));
     window.scrollTo(0, 0);
     render();
+    if (name === "settings") push.open();
   }
 
   document.addEventListener("click", function (event) {
@@ -696,7 +702,10 @@
       return tick();
     }
     if (button.dataset.preference || button.hasAttribute("data-animation")) {
-      if (button.dataset.preference) preferences[button.dataset.preference] = button.dataset.value;
+      if (button.dataset.preference) {
+        preferences[button.dataset.preference] = button.dataset.value;
+        if (button.dataset.preference === "group") push.groupChanged();
+      }
       else preferences.animation = !preferences.animation;
       save(settingsKey, preferences);
       themes();
@@ -752,8 +761,24 @@
   data = S.validSnapshot(embedded) ? embedded : null;
   var cached = read(snapshotKey);
   if (S.validSnapshot(cached) && (!data || Date.parse(cached.updatedAt) > Date.parse(data.updatedAt))) data = cached;
-  if (window.location.hash === "#dz") changeScreen("homework");
-  else render();
+  function openRoute(route) {
+    if (route === "#dz") return changeScreen("homework");
+    if (route === "#settings") {
+      changeScreen("settings");
+      document.getElementById("push-heading").scrollIntoView();
+      return;
+    }
+    var match = /^#week=(\d{4}-\d{2}-\d{2})$/.exec(route);
+    if (!match) return;
+    var date = S.civilDate(match[1]);
+    if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== match[1]) return;
+    linkedDay = selectedDay = match[1];
+    changeScreen("week");
+    tick();
+  }
+
+  render();
+  openRoute(window.location.hash);
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
       root.classList.remove("is-booting");
@@ -761,8 +786,13 @@
     });
   });
   window.addEventListener("hashchange", function () {
-    if (window.location.hash === "#dz") changeScreen("homework");
+    openRoute(window.location.hash);
   });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", function (event) {
+      if (event.data && event.data.type === "schedule-notification") openRoute(event.data.route);
+    });
+  }
   setInterval(tick, 1000);
   setInterval(refreshSchedule, 5 * 60 * 1000);
   root.toggleAttribute("data-page-hidden", document.hidden);

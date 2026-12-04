@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Расписание · 7 «И»",
+  "short_name": "Расписание",
+  "description": "Уроки, перемены и домашние задания 7 «И» класса.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1c21",
+  "theme_color": "#1b1c21",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

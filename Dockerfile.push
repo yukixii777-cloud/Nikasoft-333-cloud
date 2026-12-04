@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements-push.txt .
+RUN pip install --no-cache-dir -r requirements-push.txt \
+    && groupadd --system schedule && useradd --system --gid schedule schedule \
+    && mkdir /data && chown schedule:schedule /data
+COPY --chown=schedule:schedule scripts/update_schedule.py scripts/update_schedule.py
+COPY --chown=schedule:schedule push_server push_server
+USER schedule
+ENV PUSH_DB=/data/push.sqlite3 PYTHONUNBUFFERED=1
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--threads", "4", "push_server.api:app"]

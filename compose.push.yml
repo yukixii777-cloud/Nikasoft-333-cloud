@@ -1,0 +1,43 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.push
+    image: class-schedule-push:local
+    restart: unless-stopped
+    environment:
+      SITE_ORIGIN: ${SITE_ORIGIN:?Set SITE_ORIGIN in .env}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?Generate VAPID keys}
+      TRUST_PROXY: "1"
+    volumes:
+      - push-db:/data
+  scheduler:
+    image: class-schedule-push:local
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?Generate VAPID keys}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:?Generate VAPID keys}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:?Set your VAPID contact}
+    command: ["python", "-m", "push_server.worker"]
+    depends_on:
+      - api
+    volumes:
+      - push-db:/data
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUSH_DOMAIN: ${PUSH_DOMAIN:?Set PUSH_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./push.Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+
+volumes:
+  push-db:
+  caddy-data:

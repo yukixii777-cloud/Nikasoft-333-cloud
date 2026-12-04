@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nikasoft-schedule-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SITE_ORIGIN": "https://yukixii777-cloud.github.io"
+  },
+  "triggers": {"crons": ["* * * * *", "*/5 * * * *"]},
+  "ratelimits": [{"name": "API_LIMIT", "namespace_id": "17013112", "simple": {"limit": 60, "period": 60}}],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nikasoft-schedule-push",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

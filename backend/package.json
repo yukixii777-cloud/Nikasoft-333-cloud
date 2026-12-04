@@ -1,0 +1,26 @@
+{
+  "name": "nikasoft-push-worker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "keys": "node scripts/keys.mjs",
+    "connect": "node scripts/connect.mjs"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261202.1",
+    "esbuild": "0.28.1",
+    "miniflare": "5.20261201.0-beta",
+    "typescript": "6.0.3",
+    "wrangler": "4.171.0"
+  }
+}

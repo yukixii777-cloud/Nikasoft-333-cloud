@@ -61,11 +61,16 @@
   }
 
   async function server() {
-    if (apiBase === undefined) {
+    if (!apiBase) {
       var response = await fetch("./push-config.json", {cache: "no-store"});
       if (!response.ok) throw new Error("Missing deployment config");
       var config = await response.json();
-      apiBase = config.api || "";
+      apiBase = "";
+      if (config.api) {
+        var url = new URL(config.api);
+        if (url.protocol !== "https:" || url.origin !== config.api) throw new Error("Invalid push API origin");
+        apiBase = url.origin;
+      }
     }
     if (!apiBase) throw Object.assign(new Error("Service not configured"), {code: "server"});
     return apiBase;
@@ -113,7 +118,8 @@
 
   async function loadConfig() {
     var config = await api("/v1/config", "GET");
-    if (config.className !== "7 «И»" || typeof config.publicKey !== "string" ||
+    if (config.className !== "7 «И»" || config.timeZone !== "Asia/Yekaterinburg" ||
+        typeof config.publicKey !== "string" ||
         !/^[A-Za-z0-9_-]{87}$/.test(config.publicKey)) throw new Error("Invalid push configuration");
     currentConfig = config;
     return config;

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local Wrangler. Use wrangler secret put in production.
+SITE_ORIGIN=http://localhost:8080
+VAPID_SUBJECT=mailto:admin@example.org
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=

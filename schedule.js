@@ -109,7 +109,22 @@
       });
   }
 
-  var api = { zone: zone, schoolClock: schoolClock, civilDate: civilDate, addDays: addDays,
+  function dayText(data, date, group, title) {
+    var header = data.className + (group === "all" ? "" : " · " + group) + " · " + title;
+    return [header].concat(lessonsFor(data, date, group, true).map(function (lesson) {
+      function time(seconds) {
+        return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60]
+          .map(function (n) { return String(n).padStart(2, "0"); }).join(":");
+      }
+      return lesson.number + ". " + time(lesson.start) + "–" + time(lesson.end) + " " +
+        lesson.entries.map(function (entry) {
+          return (entry.group && group === "all" ? entry.group + ": " : "") + entry.subject +
+            (entry.cancelled ? " (отмена)" : entry.room ? ", каб. " + entry.room : "");
+        }).join(" / ");
+    })).join("\n");
+  }
+
+  var api = { dayText: dayText, zone: zone, schoolClock: schoolClock, civilDate: civilDate, addDays: addDays,
     weekStart: weekStart, lessonsFor: lessonsFor, timeline: timeline, validSnapshot: validSnapshot };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Schedule = api;

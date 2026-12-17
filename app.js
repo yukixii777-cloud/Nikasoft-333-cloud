@@ -27,6 +27,7 @@
   });
 
   var drawings = {
+    share: '<path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
     pin: '<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
     person: '<circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/>',
@@ -318,16 +319,17 @@
         var tomorrowLessons = S.lessonsFor(data, target, preferences.group, true);
         var tomorrowContent = day ? noLessons(day) : unpublishedDay();
         if (tomorrowLessons.length) {
-          var firstLesson = tomorrowLessons[0];
-          var lastLesson = tomorrowLessons[tomorrowLessons.length - 1];
+          var visibleLessons = S.lessonsFor(data, target, preferences.group, false);
+          var firstLesson = visibleLessons[0];
+          var lastLesson = visibleLessons[visibleLessons.length - 1];
           tomorrowContent = '<div class="day-overview"><span class="day-overview-art">' + icon("calendar") +
-            '</span><div><h2>Уроки на завтра</h2><p>' + bell(firstLesson.start) + '–' + bell(lastLesson.end) +
-            '</p></div><span class="day-overview-count" aria-label="Уроков: ' + tomorrowLessons.length + '">' +
-            tomorrowLessons.length + '</span></div>' + changeSummary(target) + cards(tomorrowLessons, null);
+            '</span><div><h2>Уроки на завтра</h2><p>' + (firstLesson ? bell(firstLesson.start) + '–' + bell(lastLesson.end) : 'Все уроки отменены') +
+            '</p></div><span class="day-overview-count" aria-label="Уроков: ' + visibleLessons.length + '">' +
+            visibleLessons.length + '</span></div>' + changeSummary(target) + cards(tomorrowLessons, null);
         } else {
           tomorrowContent += changeSummary(target);
         }
-        homeSection.innerHTML = tomorrowContent;
+        homeSection.innerHTML = duePanel(target) + tomorrowContent;
       }
       return;
     }
@@ -342,7 +344,7 @@
       else if (lesson) content = hero(state, clock.seconds);
       else if (state.mode === "done") content = placeholder("check", "Учебный день завершён", "Все уроки на сегодня закончились.");
       else content = noLessons(day);
-      homeSection.innerHTML = content + changeSummary(target) + (next.length ? '<div class="section-title"><h2>' +
+      homeSection.innerHTML = content + duePanel(target) + changeSummary(target) + (next.length ? '<div class="section-title"><h2>' +
         (state.mode === "future" ? "Ближайший учебный день · " + html(friendly(state.date, shortDate)) : "Далее сегодня") + '</h2><span>' +
         next.length + '</span></div>' + cards(next) : '');
     }
@@ -369,6 +371,54 @@
       document.getElementById("progress-value").style.transform =
         "scaleX(" + (clock.seconds - lesson.start) / (lesson.end - lesson.start) + ")";
     }
+  }
+
+  var lessonPlural = new Intl.PluralRules("ru");
+  function lessonCount(n) {
+    return n + " " + ({ one: "урок", few: "урока" }[lessonPlural.select(n)] || "уроков");
+  }
+
+  function dayPlan(lessons) {
+    if (!lessons.length) return "";
+    var live = lessons.filter(function (lesson) {
+      return lesson.entries.some(function (entry) { return !entry.cancelled; });
+    });
+    var label = live.length ? bell(live[0].start) + "–" + bell(live[live.length - 1].end) : "Все уроки отменены";
+    var pauses = live.slice(1).map(function (item, i) { return item.start - live[i].end; });
+    var longest = Math.max(0, ...pauses);
+    return '<div class="day-plan"><div><strong>' + label + '</strong>' +
+      (live.length ? '<p>' + lessonCount(live.length) + (longest > 0 ? ' · Макс. перерыв ' + Math.round(longest / 60) + ' мин' : '') + '</p>' : '') +
+      '</div><button class="circle-button" data-share-day aria-label="Поделиться расписанием">' +
+      icon("share") + '</button></div><div class="share-result" role="status"></div>';
+  }
+
+  async function shareDay() {
+    var result = weekSection.querySelector(".share-result");
+    var text = S.dayText(data, selectedDay, preferences.group, friendly(selectedDay));
+    result.textContent = "";
+    if (navigator.share) {
+      try { await navigator.share({ text: text }); return; }
+      catch (err) { if (err.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      result.textContent = "Расписание скопировано";
+    } catch (err) {
+      result.innerHTML = '<label>Скопируй расписание вручную<textarea readonly rows="5"></textarea></label>';
+      var field = result.querySelector("textarea");
+      field.value = text;
+      field.select();
+    }
+  }
+
+  function duePanel(date) {
+    var tasks = hwTasks.filter(function (item) { return !item.done && item.due === date; });
+    if (!tasks.length) return "";
+    return '<details class="due-panel"><summary>' + icon("book") + 'ДЗ на ' +
+      html(friendly(date, shortDate)) + '<b>' + tasks.length + '</b>' + icon("right") + '</summary>' +
+      tasks.map(function (item) {
+        return '<p>' + (item.subject ? '<strong>' + html(item.subject) + '</strong> · ' : '') + html(item.task) + '</p>';
+      }).join("") + '<button data-screen="homework">Открыть задания</button></details>';
   }
 
   function weeks() {
@@ -433,7 +483,9 @@
       '<button class="circle-button" data-move="1" aria-label="Следующая неделя" ' +
       (weekIndex >= available.length - 1 ? 'disabled' : '') + '>' + icon("right") + '</button></div>' +
       '<div class="days">' + days + '</div></div><div class="section-title"><h2>' +
-      html(friendly(selectedDay)) + '</h2>' + (selectedDay === clock.date ? '<span>Сегодня</span>' : "") + '</div>' +
+      html(friendly(selectedDay)) + '</h2>' + (selectedDay === clock.date ? '<span>Сегодня</span>' :
+        '<button class="back-today" data-date="' + clock.date + '">На сегодня</button>') + '</div>' +
+      dayPlan(lessons) + duePanel(selectedDay) +
       (lessons.length ? cards(lessons, seconds) : dayInfo ? noLessons(dayInfo) : unpublishedDay());
     if (focusKey) {
       var control = weekSection.querySelector('[data-date="' + focusKey + '"], [data-move="' + focusKey + '"]');
@@ -514,6 +566,7 @@
   }
 
   function persistHomework(message) {
+    homeKey = weekKey = "";
     try {
       localStorage.setItem(hwKey, JSON.stringify(hwTasks));
       hwUnsaved = false;
@@ -648,6 +701,8 @@
   window.addEventListener("storage", function (event) {
     if ((event.key === hwKey || event.key === null) && !hwUnsaved) {
       hwTasks = readHomework();
+      homeKey = weekKey = "";
+      tick();
       if (currentScreen === "homework") showHomework();
     }
   });
@@ -685,6 +740,7 @@
   document.addEventListener("click", function (event) {
     var button = event.target.closest("button");
     if (!button) return;
+    if (button.hasAttribute("data-share-day")) return shareDay();
     if (button.dataset.screen) return changeScreen(button.dataset.screen);
     if (button.hasAttribute("data-refresh")) return refreshSchedule(true);
     if (button.dataset.homeDay) {

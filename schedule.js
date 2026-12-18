@@ -124,7 +124,48 @@
     })).join("\n");
   }
 
-  var api = { dayText: dayText, zone: zone, schoolClock: schoolClock, civilDate: civilDate, addDays: addDays,
+  function subjects(lessons) {
+    var names = new Set();
+    lessons.forEach(function (lesson) {
+      lesson.entries.forEach(function (entry) {
+        if (!entry.cancelled) names.add(entry.subject);
+      });
+    });
+    return Array.from(names);
+  }
+
+  function normalize(value) {
+    return value.trim().toLowerCase().replace(/ё/g, "е");
+  }
+
+  function search(data, group, query, today) {
+    var term = normalize(query);
+    var results = [];
+    var dates = Object.keys(data.days).sort();
+    dates = dates.filter(function (date) { return date >= today; })
+      .concat(dates.filter(function (date) { return date < today; }).reverse());
+    for (var date of dates) {
+      for (var lesson of lessonsFor(data, date, group, false)) {
+        for (var entry of lesson.entries) {
+          if (!entry.cancelled && normalize([entry.subject, entry.teacher, entry.room].join(" ")).includes(term)) {
+            results.push({ date: date, start: lesson.start, entry: entry });
+            if (results.length === 30) return results;
+          }
+        }
+      }
+    }
+    return results;
+  }
+
+  function nextDue(data, group, subject, today) {
+    return Object.keys(data.days).sort().find(function (date) {
+      return date > today && subjects(lessonsFor(data, date, group, false)).some(function (name) {
+        return normalize(name) === normalize(subject);
+      });
+    });
+  }
+
+  var api = { nextDue: nextDue, search: search, subjects: subjects, dayText: dayText, zone: zone, schoolClock: schoolClock, civilDate: civilDate, addDays: addDays,
     weekStart: weekStart, lessonsFor: lessonsFor, timeline: timeline, validSnapshot: validSnapshot };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Schedule = api;

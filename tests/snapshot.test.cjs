@@ -40,3 +40,20 @@ test("shared day respects group, cancellation and privacy", () => {
   assert.match(both, /2 группа: Основы ИИ/);
   assert.doesNotMatch(both, /teacher|4035/);
 });
+
+test("planner respects groups, skips cancellations and finds the next school date", () => {
+  const { search, nextDue, subjects } = vm.runInNewContext(calendar + "\nSchedule;");
+  const rows = [
+    { group: "1 группа", subject: "Труд", teacher: "Петров П.П.", room: "12" },
+    { group: "2 группа", subject: "История", room: "34" },
+    { subject: "Физика", cancelled: true }
+  ];
+  const lessons = [{ start: 36000, slot: 1, entries: rows }];
+  const data = {days: {"2026-12-04": { lessons }, "2026-12-05": { lessons: [] }, "2026-12-07": { lessons }}};
+  assert.equal(subjects(lessons.concat(lessons)).join(), "Труд,История");
+  assert.equal(nextDue(data, "1 группа", " труд ", "2026-12-04"), "2026-12-07");
+  assert.equal(nextDue(data, "2 группа", "Труд", "2026-12-04"), undefined);
+  assert.equal(search(data, "all", "физика", "2026-12-04").length, 0);
+  assert.equal(search(data, "1 группа", "34", "2026-12-04").length, 0);
+  assert.equal(search(data, "all", "петров", "2026-12-06")[0].date, "2026-12-07");
+});

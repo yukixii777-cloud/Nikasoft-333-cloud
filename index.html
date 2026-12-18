@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b1c21">
+  <meta name="theme-color" content="#0d1426">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Расписание">
@@ -93,11 +93,24 @@
           <div class="skeleton row-placeholder" aria-hidden="true"></div>
         </div>
       </section>
-      <section id="week" aria-labelledby="page-title" hidden></section>
+      <section id="week" aria-labelledby="page-title" hidden>
+        <details id="planner" class="planner glass">
+          <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>Поиск и план недели</summary>
+          <input type="search" id="find-lesson" placeholder="Предмет, учитель или кабинет" aria-label="Поиск по расписанию">
+          <div id="matches" aria-live="polite"></div>
+          <div id="load-chart"></div>
+          <div class="tools-row">
+            <button id="dense" aria-pressed="false">Компактно</button>
+            <button id="pauses" aria-pressed="false">Перемены</button>
+          </div>
+        </details>
+        <div id="calendar-view"></div>
+      </section>
       <section id="homework" aria-labelledby="page-title" hidden>
         <form id="hw-form" class="hw-form glass" autocomplete="off">
           <h2 class="notebook-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 10-10 4 4L9 19l-5 1zm8-8 4 4"/></svg><span id="hw-form-title">Записать задание</span></h2>
-          <label>Предмет <input name="subject" maxlength="80" placeholder="Например, математика"></label>
+          <label>Предмет <input name="subject" list="hw-subjects" maxlength="80" placeholder="Например, математика"></label>
+          <datalist id="hw-subjects"></datalist>
           <label>Что задали <textarea name="task" maxlength="4000" rows="3" required placeholder="Например, №217 и №218"></textarea></label>
           <div class="hw-date-field">
             <label for="hw-due">К какому дню</label>
@@ -111,6 +124,10 @@
               <button type="button" class="hw-date-clear" id="hw-date-clear" aria-label="Убрать срок" hidden>Убрать дату</button>
             </div>
           </div>
+          <div class="tools-row">
+            <button type="button" id="due-tomorrow">На завтра</button>
+            <button type="button" id="due-next">На следующий урок</button>
+          </div>
           <div class="hw-actions">
             <button type="submit" class="hw-button primary" id="hw-save">Добавить</button>
             <button type="button" class="hw-button secondary" id="hw-cancel" hidden>Отмена</button>
@@ -123,6 +140,15 @@
           <button type="button" data-hw-filter="open" aria-pressed="true">К выполнению</button>
           <button type="button" data-hw-filter="done" aria-pressed="false">Готовые</button>
           <button type="button" data-hw-filter="all" aria-pressed="false">Все</button>
+        </div>
+        <div class="hw-organizer">
+          <input type="search" id="hw-search" aria-label="Поиск заданий" placeholder="Найти задание">
+          <div class="tools-row">
+            <button id="hw-important" aria-pressed="false">★ Важные</button>
+            <button id="hw-late" aria-pressed="false">Просроченные</button>
+          </div>
+          <div id="hw-progress"></div>
+          <button class="hw-button" id="hw-undo" hidden>Вернуть удалённое задание</button>
         </div>
         <div id="hw-list" class="hw-list"></div>
       </section>

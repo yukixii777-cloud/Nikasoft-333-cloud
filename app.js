@@ -83,11 +83,12 @@
 
   var stored = read(settingsKey) || {};
   var preferences = {
+    palette: ["lagoon", "iris", "sunset"].includes(stored.palette) ? stored.palette : "lagoon",
     theme: ["light", "dark", "system"].includes(stored.theme) ? stored.theme : "dark",
     group: ["1 группа", "2 группа", "all"].includes(stored.group) ? stored.group : "all",
     animation: typeof stored.animation === "boolean" ? stored.animation : true
   };
-  var weekSection = document.getElementById("week");
+  var weekSection = document.getElementById("calendar-view");
   var homeSection = document.getElementById("home-content");
   var settingsSection = document.getElementById("general-settings");
   var headingDate = document.getElementById("heading-date");
@@ -97,12 +98,13 @@
   push.configureGroup(function () { return preferences.group; });
 
   function themes() {
+    root.dataset.palette = preferences.palette;
     root.dataset.theme = preferences.theme;
     root.dataset.group = preferences.group;
     root.dataset.motion = preferences.animation && !motionMedia.matches ? "on" : "off";
     var dark = preferences.theme === "dark" || (preferences.theme === "system" && themeMedia.matches);
     root.dataset.appearance = dark ? "dark" : "light";
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#1b1c21" : "#edece8";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1426" : "#eff4ff";
   }
 
   [themeMedia, motionMedia].forEach(function (media) {
@@ -147,12 +149,16 @@
   }
 
   function cards(lessons, seconds) {
+    var lastEnd;
     return '<div class="lesson-list">' + lessons.map(function (lesson) {
       var cancelled = lesson.entries.every(function (entry) { return entry.cancelled; });
       var active = !cancelled && seconds != null && lesson.start <= seconds && seconds < lesson.end;
       var done = !cancelled && seconds != null && lesson.end <= seconds;
       var art = subjectArt(lesson.entries[0].subject);
-      return '<article class="lesson glass' + (active ? ' active' : '') +
+      var gap = !cancelled && lastEnd && lesson.start > lastEnd ?
+        '<div class="break-row">' + icon("coffee") + 'Перемена · ' + Math.round((lesson.start - lastEnd) / 60) + ' мин</div>' : '';
+      if (!cancelled) lastEnd = lesson.end;
+      return gap + '<article class="lesson glass' + (active ? ' active' : '') +
         (done ? ' completed' : '') + (cancelled ? ' cancelled-lesson' : '') + '">' +
         '<div class="lesson-time"><strong>' + bell(lesson.start) + '</strong><span>–</span>' + bell(lesson.end) + '</div>' +
         '<span class="subject-art ' + art[1] + '">' + icon(art[0]) + '</span>' +
@@ -429,6 +435,103 @@
     return Array.from(new Set(dates.map(S.weekStart))).sort();
   }
 
+  function byId(id) { return document.getElementById(id); }
+  var planner = byId("planner");
+  var findLesson = byId("find-lesson");
+  var viewOptions = read("7i-view") || {};
+  ["dense", "pauses"].forEach(function (name) {
+    function apply() {
+      byId(name).setAttribute("aria-pressed", !!viewOptions[name]);
+      weekSection.classList.toggle(name, !!viewOptions[name]);
+    }
+    byId(name).onclick = function () {
+      viewOptions[name] = !viewOptions[name];
+      save("7i-view", viewOptions);
+      apply();
+    };
+    apply();
+  });
+
+  function searchLessons() {
+    var matches = byId("matches");
+    var query = findLesson.value.trim();
+    if (!query || !data) { matches.textContent = ""; return; }
+    var results = S.search(data, preferences.group, query, S.schoolClock(new Date()).date);
+    matches.innerHTML = results.length ? results.map(function (row) {
+      return '<button data-hit="' + row.date + '"><strong>' + html(row.entry.subject) +
+        '</strong><span>' + html(friendly(row.date, shortDate)) + ' · ' + bell(row.start) +
+        (row.entry.room ? ' · каб. ' + html(row.entry.room) : '') +
+        (row.entry.group ? ' · ' + html(row.entry.group) : '') + '</span></button>';
+    }).join("") : "Совпадений в расписании нет";
+  }
+  findLesson.oninput = searchLessons;
+  byId("matches").onclick = function (event) {
+    var hit = event.target.closest("[data-hit]");
+    if (!hit) return;
+    selectedDay = hit.dataset.hit;
+    planner.open = false;
+    tick();
+    weekSection.scrollIntoView();
+  };
+
+  function workload(monday, counts, peak) {
+    var sum = counts.reduce(function (a, b) { return a + (b || 0); }, 0);
+    byId("load-chart").innerHTML = '<strong>' + lessonCount(sum) + ' за неделю</strong>' +
+      (counts.includes(null) ? ' · неполные данные' : '') + '<div class="load-bars">' +
+      counts.map(function (n, i) {
+        var date = S.addDays(monday, i);
+        return '<button data-load-day="' + date + '" aria-pressed="' + (selectedDay === date) + '">' +
+          (n === null ? "–" : n) + '<meter min="0" max="' + peak + '" value="' + (n || 0) +
+          '"></meter>' + shortDays[i] + '</button>';
+      }).join("") + '</div>';
+    searchLessons();
+  }
+
+  var packingKey = "7i-packed";
+  function bag(lessons) {
+    var names = S.subjects(lessons);
+    if (!names.length) return "";
+    var packed = (read(packingKey) || {})[selectedDay] || [];
+    var count = names.filter(function (name) { return packed.includes(name); }).length;
+    return '<details class="bag due-panel"><summary>' + icon("book") + 'Собрать рюкзак<b>' +
+      count + ' из ' + names.length + '</b>' + icon("right") + '</summary>' +
+      names.map(function (name) {
+        return '<label><input type="checkbox" value="' + html(name) + '"' +
+          (packed.includes(name) ? ' checked' : '') + '><span>' + html(name) + '</span></label>';
+      }).join("") + '</details>';
+  }
+  weekSection.addEventListener("change", function (event) {
+    var list = event.target.closest(".bag");
+    if (!list) return;
+    var boxes = Array.from(list.querySelectorAll("input"));
+    var history = read(packingKey) || {};
+    var items = new Set(history[selectedDay] || []);
+    if (event.target.checked) items.add(event.target.value);
+    else items.delete(event.target.value);
+    history[selectedDay] = Array.from(items);
+    save(packingKey, history);
+    list.querySelector("b").textContent = boxes.filter(function (box) { return box.checked; }).length + " из " + boxes.length;
+  });
+
+  var swipe;
+  weekSection.addEventListener("touchstart", function (event) {
+    var point = event.touches[0];
+    swipe = event.touches.length === 1 && point.clientX > 28 && point.clientX < innerWidth - 28 &&
+      !event.target.closest("input,textarea,button,details") ? point : null;
+  }, { passive: true });
+  weekSection.addEventListener("touchend", function (event) {
+    if (!swipe || !data) return;
+    var point = event.changedTouches[0];
+    var dx = point.clientX - swipe.clientX;
+    var dy = point.clientY - swipe.clientY;
+    swipe = null;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    var date = S.addDays(selectedDay, dx < 0 ? 1 : -1);
+    if (!weeks().includes(S.weekStart(date))) return;
+    selectedDay = date;
+    tick();
+  }, { passive: true });
+
   function week(clock) {
     var available = weeks();
     if (!available.length) {
@@ -461,6 +564,7 @@
       return data.days[date] ? S.lessonsFor(data, date, preferences.group, false).length : null;
     });
     var peak = Math.max(1, ...counts);
+    workload(monday, counts, peak);
     var descriptions = shortDays.map(function (dayName, offset) {
       var count = counts[offset];
       bars[offset].style.height = (count / peak * 100) + "%";
@@ -485,7 +589,7 @@
       '<div class="days">' + days + '</div></div><div class="section-title"><h2>' +
       html(friendly(selectedDay)) + '</h2>' + (selectedDay === clock.date ? '<span>Сегодня</span>' :
         '<button class="back-today" data-date="' + clock.date + '">На сегодня</button>') + '</div>' +
-      dayPlan(lessons) + duePanel(selectedDay) +
+      dayPlan(lessons) + duePanel(selectedDay) + bag(lessons) +
       (lessons.length ? cards(lessons, seconds) : dayInfo ? noLessons(dayInfo) : unpublishedDay());
     if (focusKey) {
       var control = weekSection.querySelector('[data-date="' + focusKey + '"], [data-move="' + focusKey + '"]');
@@ -507,6 +611,7 @@
       updateDate.format(new Date(data.publishedAt)) : "";
     settingsSection.innerHTML = '<h2 class="settings-title">Оформление</h2><div class="setting glass">' +
       '<p class="setting-label">Тема</p>' + choices("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Система"]]) +
+      '<p class="setting-label palette-label">Палитра</p>' + choices("palette", [["lagoon", "Лагуна"], ["iris", "Ирис"], ["sunset", "Закат"]]) +
       '<div class="switch-row"><div><p class="setting-label">Анимации</p><p class="setting-note">Переходы и движение элементов</p></div>' +
       '<button type="button" class="switch" role="switch" aria-label="Анимации" aria-checked="' +
       (preferences.animation === true) + '" data-animation><span></span></button></div></div>' +
@@ -521,7 +626,7 @@
       '<p class="setting-note" role="status"' + (refreshMessage ? '' : ' hidden') + '>' + html(refreshMessage) + '</p></div>' +
       '<h2 class="settings-title">О приложении</h2><div class="setting about glass">' +
       '<img src="./apple-touch-icon.png?v=navy" width="46" height="46" alt=""><div><p class="setting-label">Расписание</p>' +
-      '<p class="setting-note">7 «И» класс · Версия 1.0</p>' +
+      '<p class="setting-note">7 «И» класс · Версия 1.1</p>' +
       '<a href="https://raspisanie.nikasoft.ru/52013112.html" target="_blank" rel="noopener">Источник расписания</a></div></div>';
   }
 
@@ -557,6 +662,75 @@
   var hwShownDate = "";
   var hwUnsaved = false;
 
+  var deletedTask = null;
+  var hwQuery = byId("hw-search");
+  var important = byId("hw-important");
+  var late = byId("hw-late");
+  function pressed(control) { return control.getAttribute("aria-pressed") === "true"; }
+  function clearFilters() {
+    important.setAttribute("aria-pressed", "false");
+    late.setAttribute("aria-pressed", "false");
+    hwQuery.value = "";
+  }
+  hwQuery.oninput = showHomework;
+  [important, late].forEach(function (control) {
+    control.onclick = function () {
+      control.setAttribute("aria-pressed", !pressed(control));
+      if (pressed(late)) hwFilter = "open";
+      showHomework();
+    };
+  });
+  byId("hw-undo").onclick = function () {
+    if (!deletedTask) return;
+    if (!hwTasks.some(function (item) { return item.id === deletedTask.id; })) hwTasks.push(deletedTask);
+    deletedTask = null;
+    clearFilters();
+    hwFilter = "all";
+    persistHomework("Задание восстановлено.");
+    showHomework();
+  };
+
+  function suggestDate() {
+    var next = data && hwSubject.value.trim() && S.nextDue(data, preferences.group, hwSubject.value, S.schoolClock(new Date()).date);
+    var button = byId("due-next");
+    button.hidden = !next;
+    button.dataset.due = next || "";
+    if (next) button.textContent = "На урок · " + friendly(next, shortDate);
+  }
+  hwSubject.addEventListener("input", suggestDate);
+  byId("due-next").onclick = function () {
+    suggestDate();
+    if (this.dataset.due) hwDue.value = this.dataset.due;
+    updateHomeworkDate();
+  };
+  byId("due-tomorrow").onclick = function () {
+    hwDue.value = S.addDays(S.schoolClock(new Date()).date, 1);
+    updateHomeworkDate();
+  };
+
+  var suggestionKey;
+  function homeworkTools() {
+    var key = data && [hwShownDate, data.updatedAt, preferences.group].join("|");
+    if (key && key !== suggestionKey) {
+      suggestionKey = key;
+      var names = new Set();
+      Object.keys(data.days).filter(function (date) {
+        return date >= S.addDays(hwShownDate, -14);
+      }).forEach(function (date) {
+        S.subjects(S.lessonsFor(data, date, preferences.group, false)).forEach(function (name) { names.add(name); });
+      });
+      byId("hw-subjects").innerHTML = Array.from(names).sort().map(function (name) {
+        return '<option value="' + html(name) + '"></option>';
+      }).join("");
+    }
+    suggestDate();
+    byId("hw-undo").hidden = !deletedTask;
+    var done = hwTasks.filter(function (item) { return item.done; }).length;
+    byId("hw-progress").innerHTML = !hwTasks.length ? "" :
+      '<span>Выполнено ' + done + ' из ' + hwTasks.length + '</span><progress aria-label="Выполнено заданий" value="' +
+      done + '" max="' + hwTasks.length + '"></progress>';
+  }
+
   function readHomework() {
     var records = read(hwKey);
     return Array.isArray(records) ? records.filter(function (item) {
@@ -579,18 +753,23 @@
 
   function showHomework() {
     hwShownDate = S.schoolClock(new Date()).date;
+    homeworkTools();
     document.getElementById("hw-count").textContent = String(hwTasks.filter(function (item) { return !item.done; }).length);
     hwFilters.querySelectorAll("[data-hw-filter]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.hwFilter === hwFilter));
     });
     var visible = hwTasks.filter(function (item) {
+      if (pressed(important) && !item.star) return false;
+      if (pressed(late) && (!item.due || item.done || item.due >= hwShownDate)) return false;
+      if (!(item.subject + " " + item.task).toLowerCase().includes(hwQuery.value.trim().toLowerCase())) return false;
       return hwFilter === "all" || (hwFilter === "done" ? item.done : !item.done);
     }).sort(function (a, b) {
       return Number(Boolean(a.done)) - Number(Boolean(b.done)) ||
-        (a.due || "9999").localeCompare(b.due || "9999") || (b.created || 0) - (a.created || 0);
+        Number(!!b.star) - Number(!!a.star) || (a.due || "9999").localeCompare(b.due || "9999") || (b.created || 0) - (a.created || 0);
     });
     if (!visible.length) {
-      hwList.innerHTML = hwFilter === "done" ?
+      hwList.innerHTML = (pressed(important) || pressed(late) || hwQuery.value.trim()) ?
+        placeholder("book", "Ничего не найдено", "Попробуй изменить запрос или фильтры.") : hwFilter === "done" ?
         placeholder("check", "Готовых заданий пока нет", "Отмеченные задания будут здесь.") :
         placeholder("book", hwTasks.length ? "Всё сделано" : "Заданий пока нет",
           hwTasks.length ? "Выполненные задания есть во вкладке «Готовые»." : "Запиши первое задание в форме выше.");
@@ -603,6 +782,8 @@
         (overdue ? 'Просрочено · ' : 'Срок · ') + html(friendly(item.due, shortDate)) + '</p>' : '';
       var id = html(item.id);
       return '<article class="hw-card glass' + (item.done ? ' is-done' : '') + '">' +
+        '<button class="star" aria-label="Важное задание" aria-pressed="' + !!item.star + '" data-hw-action="star" data-hw-id="' + id + '">' +
+        (item.star ? '★' : '☆') + '</button>' +
         (item.subject ? '<h3>' + html(item.subject) + '</h3>' : '') +
         '<p class="hw-task">' + html(item.task) + '</p>' + due + '<div class="hw-actions">' +
         '<button type="button" class="hw-button" data-hw-action="toggle" data-hw-id="' + id + '">' +
@@ -623,6 +804,7 @@
   function endHomeworkEdit() {
     hwEditing = null;
     hwForm.reset();
+    suggestDate();
     updateHomeworkDate();
     hwTask.setCustomValidity("");
     document.getElementById("hw-form-title").textContent = "Записать задание";
@@ -653,6 +835,7 @@
     item.task = task;
     item.due = hwDue.value;
     if (adding) {
+      clearFilters();
       hwTasks.push(item);
       if (hwFilter === "done") hwFilter = "open";
     }
@@ -666,6 +849,7 @@
     var button = event.target.closest("[data-hw-filter]");
     if (!button) return;
     hwFilter = button.dataset.hwFilter;
+    if (hwFilter !== "open") late.setAttribute("aria-pressed", "false");
     showHomework();
   });
   hwList.addEventListener("click", function (event) {
@@ -676,6 +860,7 @@
     if (button.dataset.hwAction === "edit") {
       hwEditing = item.id;
       hwSubject.value = item.subject;
+      suggestDate();
       hwTask.value = item.task;
       hwTask.setCustomValidity("");
       hwDue.value = item.due;
@@ -686,8 +871,12 @@
       hwTask.focus();
       return;
     }
-    if (button.dataset.hwAction === "remove") {
+    if (button.dataset.hwAction === "star") {
+      item.star = !item.star;
+      persistHomework(item.star ? "Добавлено в важные." : "Отметка снята.");
+    } else if (button.dataset.hwAction === "remove") {
       if (!window.confirm("Удалить это задание?")) return;
+      deletedTask = item;
       hwTasks = hwTasks.filter(function (entry) { return entry.id !== item.id; });
       if (hwEditing === item.id) endHomeworkEdit();
       persistHomework("Задание удалено.");
@@ -748,6 +937,10 @@
       document.querySelectorAll("[data-home-day]").forEach(function (control) {
         control.setAttribute("aria-pressed", String(control.dataset.homeDay === homeDay));
       });
+      return tick();
+    }
+    if (button.dataset.loadDay) {
+      selectedDay = button.dataset.loadDay;
       return tick();
     }
     if (button.dataset.date || button.dataset.move) {

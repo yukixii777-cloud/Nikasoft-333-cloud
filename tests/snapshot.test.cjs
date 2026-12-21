@@ -34,11 +34,13 @@ test("shared day respects group, cancellation and privacy", () => {
     ] }
   ] } } };
   const second = dayText(data, "date", "2 группа", "Пт");
-  assert.equal(second, "7 «И» · 2 группа · Пт\n1. 12:25–13:05 Основы ИИ (отмена)");
+  assert.equal(second, "7 «И» · 2 группа · Пт\n\n1. 12:25–13:05 Основы ИИ (отмена)");
   const both = dayText(data, "date", "all", "Пт");
   assert.match(both, /1 группа: Труд, каб. 3019/);
   assert.match(both, /2 группа: Основы ИИ/);
   assert.doesNotMatch(both, /teacher|4035/);
+  data.days.date.lessons.push({ start: 47400, end: 49800, slot: 7, entries: [{ subject: "Физика", room: "3039" }] });
+  assert.equal(dayText(data, "date", "all", "Пт"), both + "\n\n2. 13:10–13:50 Физика, каб. 3039");
 });
 
 test("planner respects groups, skips cancellations and finds the next school date", () => {

@@ -83,7 +83,6 @@
 
   var stored = read(settingsKey) || {};
   var preferences = {
-    palette: ["lagoon", "iris", "sunset"].includes(stored.palette) ? stored.palette : "lagoon",
     theme: ["light", "dark", "system"].includes(stored.theme) ? stored.theme : "dark",
     group: ["1 группа", "2 группа", "all"].includes(stored.group) ? stored.group : "all",
     animation: typeof stored.animation === "boolean" ? stored.animation : true
@@ -98,13 +97,12 @@
   push.configureGroup(function () { return preferences.group; });
 
   function themes() {
-    root.dataset.palette = preferences.palette;
     root.dataset.theme = preferences.theme;
     root.dataset.group = preferences.group;
     root.dataset.motion = preferences.animation && !motionMedia.matches ? "on" : "off";
     var dark = preferences.theme === "dark" || (preferences.theme === "system" && themeMedia.matches);
     root.dataset.appearance = dark ? "dark" : "light";
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1426" : "#eff4ff";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#1b1c21" : "#edece8";
   }
 
   [themeMedia, motionMedia].forEach(function (media) {
@@ -611,7 +609,6 @@
       updateDate.format(new Date(data.publishedAt)) : "";
     settingsSection.innerHTML = '<h2 class="settings-title">Оформление</h2><div class="setting glass">' +
       '<p class="setting-label">Тема</p>' + choices("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Система"]]) +
-      '<p class="setting-label palette-label">Палитра</p>' + choices("palette", [["lagoon", "Лагуна"], ["iris", "Ирис"], ["sunset", "Закат"]]) +
       '<div class="switch-row"><div><p class="setting-label">Анимации</p><p class="setting-note">Переходы и движение элементов</p></div>' +
       '<button type="button" class="switch" role="switch" aria-label="Анимации" aria-checked="' +
       (preferences.animation === true) + '" data-animation><span></span></button></div></div>' +

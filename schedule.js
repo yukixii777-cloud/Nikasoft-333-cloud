@@ -121,7 +121,7 @@
           return (entry.group && group === "all" ? entry.group + ": " : "") + entry.subject +
             (entry.cancelled ? " (отмена)" : entry.room ? ", каб. " + entry.room : "");
         }).join(" / ");
-    })).join("\n");
+    })).join("\n\n");
   }
 
   function subjects(lessons) {

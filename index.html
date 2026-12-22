@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b1c21">
+  <meta name="theme-color" content="#0e1726">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Расписание">
   <meta name="description" content="Уроки и перемены 7 «И» класса">
+  <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=navy">
-  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=navy">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=lake">
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=lake">
   <script>
     document.documentElement.classList.add("is-booting");
     setTimeout(function () { document.documentElement.classList.remove("is-booting"); }, 5000);
@@ -20,12 +21,10 @@
   <title>Расписание · 7 «И»</title>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
+
   <div class="boot" id="boot" role="status">
     <div class="boot-content">
-      <div class="boot-mark" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 4h1m-1 3h1m3-3h1m-1 3h1m3-3 1.2 1.2L19 13"/></svg>
-      </div>
+      <img class="boot-mark" width="84" height="84" src="./apple-touch-icon.png?v=lake" alt="">
       <p class="boot-title">Расписание</p>
       <p class="boot-note">Загружаем уроки 7 «И»</p>
       <div class="boot-meter" aria-hidden="true"></div>
@@ -33,37 +32,7 @@
   </div>
   <main class="shell">
     <div class="app-identity">
-      <span class="wordmark"><span class="app-symbol" aria-hidden="true"><i></i><i></i><i></i></span>Расписание</span>
-      <span class="class-badge">7 «И» класс</span>
-    </div>
-    <div class="overview">
-      <header id="masthead" class="masthead" data-view="home">
-        <div class="cover-copy"><p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="heading-date">Екатеринбург</span></p>
-        <h1 id="page-title">Сегодня</h1></div>
-        <button class="desk-scene" id="desk-scene" type="button" aria-controls="home-content" aria-label="Показать расписание на завтра">
-          <span class="desk-model" aria-hidden="true">
-            <span class="desk-cover"></span><span class="desk-paper"></span>
-            <span class="desk-face"><span class="desk-month"></span><span class="desk-date"></span>
-              <span class="desk-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            </span>
-            <span class="desk-binding"><i></i><i></i><i></i></span><span class="desk-pencil"></span>
-          </span>
-        </button>
-        <div class="desk-scene" data-object="week" hidden role="img" aria-label="Уроки по дням недели">
-          <span class="desk-model" aria-hidden="true"><span class="monitor-foot"></span><span class="monitor-neck"></span>
-            <span class="monitor-frame"><span class="monitor-display"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
-          </span>
-        </div>
-        <div class="desk-scene" data-object="homework" hidden aria-hidden="true">
-          <span class="desk-model"><span class="journal-cover"></span><span class="journal-leaf"></span>
-            <span class="journal-ribbon"></span><span class="desk-pencil"></span></span>
-        </div>
-        <div class="desk-scene" data-object="settings" hidden aria-hidden="true">
-          <span class="desk-model"><span class="mixer-case"></span><span class="mixer-panel">
-            <i class="mixer-track"></i><i class="mixer-track"></i><i class="mixer-track"></i>
-          </span></span>
-        </div>
-      </header>
+      <span class="wordmark"><svg class="app-symbol" viewBox="0 0 34 32" aria-hidden="true"><circle cx="17" cy="10" r="8" fill="currentColor"/><path d="M2 12Q10 12 17 18Q24 12 32 12V26Q23 26 17 31Q11 26 2 26Z" fill="currentColor" stroke="var(--bg)" stroke-width="2"/><path d="M17 18V29M5 18Q10 18 14 21M20 21Q24 18 29 18" fill="none" stroke="var(--bg)" stroke-width="1.7"/></svg>Расписание</span>
       <nav class="tabs glass" aria-label="Основная навигация">
         <div class="tab-indicator" aria-hidden="true"></div>
         <button type="button" class="tab" data-screen="home" aria-current="page">
@@ -73,12 +42,26 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>Расписание
         </button>
         <button type="button" class="tab" data-screen="homework" aria-label="ДЗ, домашние задания">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>ДЗ
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg><span class="short-label">ДЗ</span><span class="wide-label">Задания</span>
         </button>
         <button type="button" class="tab" data-screen="settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 1-2h4l1 2 2 1 2 .1 2 3.4-1.1 2v3l1.1 2-2 3.4-2 .1-2 1-1 2h-4l-1-2-2-1-2-.1-2-3.4 1.1-2v-3L3 8.5l2-3.4 2-.1z"/><circle cx="12" cy="12" r="3.1"/></svg>Настройки
         </button>
       </nav>
+      <span class="class-badge">7 «И» класс</span>
+    </div>
+    <div class="overview">
+      <header id="masthead" class="masthead" data-view="home">
+        <div class="cover-copy"><p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="heading-date">Екатеринбург</span></p>
+        <h1 id="page-title">Сегодня</h1></div>
+        <button class="desk-scene" id="desk-scene" type="button" aria-controls="home-content" aria-label="Показать расписание на завтра">
+          <span class="tower-hint" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </button>
+        <div class="monitor" data-object="week" hidden role="img" aria-label="Уроки по дням недели">
+          <span class="monitor-display"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="sky-stars" aria-hidden="true"><i></i><i></i><i></i></div>
+      </header>
     </div>
     <div class="pages">
       <p class="notice" id="notice" role="status" hidden></p>
@@ -134,6 +117,7 @@
           </div>
           <p class="hw-field-note">Записи хранятся в этом браузере и не отправляются на сервер.</p>
         </form>
+        <div class="assignments">
         <p id="hw-status" class="hw-status" role="status"></p>
         <div class="section-title"><h2>Мои задания</h2><span id="hw-count">0</span></div>
         <div class="choices" role="group" aria-label="Показать задания" id="hw-filters">
@@ -151,13 +135,18 @@
           <button class="hw-button" id="hw-undo" hidden>Вернуть удалённое задание</button>
         </div>
         <div id="hw-list" class="hw-list"></div>
+        </div>
       </section>
       <section id="settings" aria-labelledby="page-title" hidden>
         <div id="general-settings"></div>
         <h2 class="settings-title" id="push-heading">Уведомления</h2>
         <section class="setting glass push-panel" id="push-panel" aria-labelledby="push-heading">
-          <div class="push-row"><span class="setting-label" id="push-toggle-label">Push-уведомления</span>
-            <button class="switch" id="push-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="push-toggle-label" disabled><span></span></button>
+          <div class="pb pb-f pb-notifications sr">
+            <button class="sr-row" id="push-toggle" disabled type="button" role="switch" aria-checked="false" aria-labelledby="push-toggle-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sr-ring"><path d="M6 10a6 6 0 0 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></g><path class="sr-gap" pathLength="1" d="M3.5 3.5l17 17"/><path class="sr-slash" pathLength="1" d="M3.5 3.5l17 17"/><circle class="sr-dot" cx="18" cy="5.5" r="3.3"/></svg>
+              <span class="sr-label setting-label" id="push-toggle-label">Push-уведомления</span>
+              <span class="sr-sw" aria-hidden="true"></span>
+            </button>
           </div>
           <p class="setting-note push-status" id="push-status" role="status">Проверяем поддержку…</p>
           <details id="push-ios-install" class="push-install" hidden><summary>Как включить уведомления на iPhone</summary>

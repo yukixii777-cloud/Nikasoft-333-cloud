@@ -49,7 +49,7 @@ if endpoint:
 policy = (
     "default-src 'none'; base-uri 'none'; form-action 'none'; "
     f"script-src {csp_hashes(source, 'script')}; style-src {csp_hashes(source, 'style')}; "
-    "img-src 'self'; manifest-src 'self'; worker-src 'self'; child-src 'self'; "
+    "font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; child-src 'self'; "
     f"connect-src 'self' {endpoint}".rstrip()
 )
 charset = '<meta charset="utf-8">'
@@ -65,9 +65,9 @@ page, count = re.subn(
 if count != 1:
     raise ValueError("Expected exactly one embedded schedule in index.html.")
 (public / "index.html").write_text(page, encoding="utf-8")
-shutil.copyfile("DC2BD5C3-8129-45B5-A17C-341C53F2E84D.png", public / "apple-touch-icon.png")
+shutil.copyfile("apple-touch-icon.png", public / "apple-touch-icon.png")
 (public / "assets").mkdir(exist_ok=True)
-assets = ("ural-nocturne.webp", "icon-192.png", "icon-512.png", "icon-maskable.png")
+assets = ("lake880.webp", "lake2080.webp", "manrope.woff2", "Manrope-OFL.txt", "icon-192.png", "icon-512.png", "icon-maskable.png")
 revision = hashlib.sha256(source.encode())
 for asset in assets:
     path = Path("assets", asset)

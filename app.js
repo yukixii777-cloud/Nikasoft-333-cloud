@@ -102,7 +102,7 @@
     root.dataset.motion = preferences.animation && !motionMedia.matches ? "on" : "off";
     var dark = preferences.theme === "dark" || (preferences.theme === "system" && themeMedia.matches);
     root.dataset.appearance = dark ? "dark" : "light";
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#1b1c21" : "#edece8";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0e1726" : "#f4f3ef";
   }
 
   [themeMedia, motionMedia].forEach(function (media) {
@@ -186,7 +186,7 @@
       (duringBreak ? "Следующие уроки по группам" : "Уроки по группам");
     var details = lesson.entries.length > 1 || lesson.entries[0].group ?
       groupRows(lesson.entries, true, sharedSubject) : metadata(lesson.entries[0], true);
-    return '<article class="hero" data-state="' + state.mode + '"><div class="hero-orbits" aria-hidden="true"></div>' +
+    return '<article class="hero" data-state="' + state.mode + '"><div class="hero-lines" aria-hidden="true"></div>' +
       '<div class="hero-top"><span class="hero-status"><i></i>' + lead + '</span>' +
       (duringBreak ? '<span class="hero-icon">' + icon("coffee") + '</span>' :
         '<span class="school-dial" role="img"><i class="hour-hand"></i><i class="minute-hand"></i></span>') + '</div>' +
@@ -280,7 +280,6 @@
   }
 
   var desk = document.getElementById("desk-scene");
-  var deskMonth = new Intl.DateTimeFormat("ru-RU", { month: "long", timeZone: "UTC" });
   desk.addEventListener("click", function () {
     var next = homeDay === "today" ? "tomorrow" : "today";
     document.querySelector('[data-home-day="' + next + '"]').click();
@@ -288,15 +287,6 @@
 
   function home(clock) {
     var target = homeDay === "tomorrow" ? S.addDays(clock.date, 1) : clock.date;
-    if (desk.dataset.dateKey !== target) {
-      var date = S.civilDate(target);
-      desk.dataset.dateKey = target;
-      desk.querySelector(".desk-date").textContent = String(date.getUTCDate());
-      desk.querySelector(".desk-month").textContent = deskMonth.format(date);
-      desk.querySelectorAll(".desk-marks i").forEach(function (mark, index) {
-        mark.classList.toggle("current", index === (date.getUTCDay() + 6) % 7);
-      });
-    }
     var tomorrow = homeDay === "tomorrow";
     if (desk.hasAttribute("data-tomorrow") !== tomorrow) {
       desk.toggleAttribute("data-tomorrow", tomorrow);
@@ -329,11 +319,10 @@
           tomorrowContent = '<div class="day-overview"><span class="day-overview-art">' + icon("calendar") +
             '</span><div><h2>Уроки на завтра</h2><p>' + (firstLesson ? bell(firstLesson.start) + '–' + bell(lastLesson.end) : 'Все уроки отменены') +
             '</p></div><span class="day-overview-count" aria-label="Уроков: ' + visibleLessons.length + '">' +
-            visibleLessons.length + '</span></div>' + changeSummary(target) + cards(tomorrowLessons, null);
-        } else {
-          tomorrowContent += changeSummary(target);
+            visibleLessons.length + '</span></div>';
         }
-        homeSection.innerHTML = duePanel(target) + tomorrowContent;
+        homeSection.innerHTML = '<div class="brief">' + duePanel(target) + tomorrowContent +
+          changeSummary(target) + '</div>' + (tomorrowLessons.length ? cards(tomorrowLessons, null) : '');
       }
       return;
     }
@@ -348,9 +337,13 @@
       else if (lesson) content = hero(state, clock.seconds);
       else if (state.mode === "done") content = placeholder("check", "Учебный день завершён", "Все уроки на сегодня закончились.");
       else content = noLessons(day);
-      homeSection.innerHTML = content + duePanel(target) + changeSummary(target) + (next.length ? '<div class="section-title"><h2>' +
+      if (!lesson && !next.length) {
+        content += '<button type="button" class="open-week" data-screen="week">' +
+          icon("calendar") + 'Открыть неделю' + icon("right") + '</button>';
+      }
+      homeSection.innerHTML = '<div class="brief">' + content + duePanel(target) + changeSummary(target) + '</div>' + (next.length ? '<div class="upcoming"><div class="section-title"><h2>' +
         (state.mode === "future" ? "Ближайший учебный день · " + html(friendly(state.date, shortDate)) : "Далее сегодня") + '</h2><span>' +
-        next.length + '</span></div>' + cards(next) : '');
+        next.length + '</span></div>' + cards(next) + '</div>' : '');
     }
     if (!lesson) return;
     var dial = homeSection.querySelector(".school-dial");
@@ -367,8 +360,11 @@
     if (countdown.textContent !== label) {
       countdown.textContent = label;
       if (root.dataset.motion === "on" && countdown.animate) {
-        countdown.animate([{ opacity: 0.72, transform: "translateY(2px)" },
-          { opacity: 1, transform: "translateY(0)" }], { duration: 220, easing: "ease-out" });
+        var bounds = countdown.getBoundingClientRect();
+        if (bounds.top < innerHeight && bounds.bottom > 0) {
+          countdown.animate([{ opacity: 0.72, transform: "translateY(2px)" },
+            { opacity: 1, transform: "translateY(0)" }], { duration: 220, easing: "ease-out" });
+        }
       }
     }
     if (state.mode === "live") {
@@ -578,7 +574,7 @@
         (date === clock.date ? ', сегодня' : '') + '"><span>' + dayName +
         '</span><strong>' + Number(date.slice(-2)) + '</strong></button>';
     }).join("");
-    weekSection.innerHTML = '<div class="week-controls glass"><div class="week-picker">' +
+    weekSection.innerHTML = '<div class="calendar-tools"><div class="week-controls glass"><div class="week-picker">' +
       '<button class="circle-button" data-move="-1" aria-label="Предыдущая неделя" ' +
       (weekIndex <= 0 ? 'disabled' : '') + '>' + icon("left") + '</button>' +
       '<span>' + html(friendly(monday, shortDate)) + ' — ' + html(friendly(sunday, shortDate)) + '</span>' +
@@ -587,7 +583,7 @@
       '<div class="days">' + days + '</div></div><div class="section-title"><h2>' +
       html(friendly(selectedDay)) + '</h2>' + (selectedDay === clock.date ? '<span>Сегодня</span>' :
         '<button class="back-today" data-date="' + clock.date + '">На сегодня</button>') + '</div>' +
-      dayPlan(lessons) + duePanel(selectedDay) + bag(lessons) +
+      dayPlan(lessons) + duePanel(selectedDay) + bag(lessons) + '</div>' +
       (lessons.length ? cards(lessons, seconds) : dayInfo ? noLessons(dayInfo) : unpublishedDay());
     if (focusKey) {
       var control = weekSection.querySelector('[data-date="' + focusKey + '"], [data-move="' + focusKey + '"]');
@@ -607,14 +603,14 @@
     var last = data ? updateDate.format(new Date(data.updatedAt)) : "Ожидает загрузки";
     var published = data && Number.isFinite(Date.parse(data.publishedAt)) ?
       updateDate.format(new Date(data.publishedAt)) : "";
-    settingsSection.innerHTML = '<h2 class="settings-title">Оформление</h2><div class="setting glass">' +
+    settingsSection.innerHTML = '<div><h2 class="settings-title">Оформление</h2><div class="setting glass">' +
       '<p class="setting-label">Тема</p>' + choices("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Система"]]) +
       '<div class="switch-row"><div><p class="setting-label">Анимации</p><p class="setting-note">Переходы и движение элементов</p></div>' +
       '<button type="button" class="switch" role="switch" aria-label="Анимации" aria-checked="' +
       (preferences.animation === true) + '" data-animation><span></span></button></div></div>' +
       '<h2 class="settings-title">Уроки</h2><div class="setting glass"><p class="setting-label">Показывать группу</p>' +
       choices("group", [["1 группа", "Первая"], ["2 группа", "Вторая"], ["all", "Обе"]]) + '</div>' +
-      '<h2 class="settings-title">Данные</h2><div class="setting glass">' +
+      '</div><div><h2 class="settings-title">Данные</h2><div class="setting glass">' +
       '<div class="update-row"><div><p class="setting-label">Последняя проверка расписания</p><p class="setting-note">' +
       html(last) + '</p></div><button type="button" class="circle-button refresh" data-refresh aria-label="Обновить расписание"' +
       (syncing ? ' disabled aria-busy="true"' : '') + '>' + icon("reload") + '</button></div>' +
@@ -622,9 +618,9 @@
       '<p class="setting-note">Время Екатеринбурга · Проверка НикаСофт по расписанию каждые 15 минут</p>' +
       '<p class="setting-note" role="status"' + (refreshMessage ? '' : ' hidden') + '>' + html(refreshMessage) + '</p></div>' +
       '<h2 class="settings-title">О приложении</h2><div class="setting about glass">' +
-      '<img src="./apple-touch-icon.png?v=navy" width="46" height="46" alt=""><div><p class="setting-label">Расписание</p>' +
+      '<img src="./apple-touch-icon.png?v=lake" width="46" height="46" alt=""><div><p class="setting-label">Расписание</p>' +
       '<p class="setting-note">7 «И» класс · Версия 1.1</p>' +
-      '<a href="https://raspisanie.nikasoft.ru/52013112.html" target="_blank" rel="noopener">Источник расписания</a></div></div>';
+      '<a href="https://raspisanie.nikasoft.ru/52013112.html" target="_blank" rel="noopener">Источник расписания</a></div></div></div>';
   }
 
   function status() {
@@ -769,7 +765,7 @@
         placeholder("book", "Ничего не найдено", "Попробуй изменить запрос или фильтры.") : hwFilter === "done" ?
         placeholder("check", "Готовых заданий пока нет", "Отмеченные задания будут здесь.") :
         placeholder("book", hwTasks.length ? "Всё сделано" : "Заданий пока нет",
-          hwTasks.length ? "Выполненные задания есть во вкладке «Готовые»." : "Запиши первое задание в форме выше.");
+          hwTasks.length ? "Выполненные задания есть во вкладке «Готовые»." : "Добавь первое задание в форме «Записать задание».");
       return;
     }
     hwList.innerHTML = visible.map(function (item) {
@@ -1039,7 +1035,12 @@
       if (event.data && event.data.type === "schedule-notification") openRoute(event.data.route);
     });
   }
-  setInterval(tick, 1000);
+  setInterval(function () { if (!document.hidden) tick(); }, 1000);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      root.toggleAttribute("data-cover-hidden", !entries[0].isIntersecting);
+    }).observe(byId("masthead"));
+  }
   setInterval(refreshSchedule, 5 * 60 * 1000);
   root.toggleAttribute("data-page-hidden", document.hidden);
   document.addEventListener("visibilitychange", function () {

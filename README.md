@@ -70,3 +70,5 @@ python3 -m http.server 8080 --directory public
 - API, база и доставка: `push_server/api.py`, `settings.py`, `store.py`, `schema.sql`, `planner.py`, `worker.py`, `transport.py` и `keys.py` в папке `push_server`.
 - Развёртывание: `Dockerfile.push`, `compose.push.yml`, `push.Caddyfile`, `requirements-push.txt`, `.env.example`, `.gitignore`, `.dockerignore`.
 - Тесты: `tests/test_push_planner.py`, `tests/push/test_server.py`.
+
+[Сравнение экранов до и после обновления и проверка в браузере](docs/design/README.md)

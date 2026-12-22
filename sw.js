@@ -3,8 +3,8 @@
 const prefix = "class-7i:";
 const cacheName = prefix + "__APP_REVISION__";
 const home = new URL("./", self.registration.scope);
-const assets = ["./", "./manifest.webmanifest", "./apple-touch-icon.png?v=navy",
-  "./assets/ural-nocturne.webp", "./assets/icon-192.png", "./assets/icon-512.png", "./assets/icon-maskable.png"];
+const assets = ["./", "./manifest.webmanifest", "./apple-touch-icon.png?v=lake",
+  "./assets/lake880.webp", "./assets/lake2080.webp", "./assets/manrope.woff2", "./assets/icon-192.png", "./assets/icon-512.png", "./assets/icon-maskable.png"];
 const staticURLs = new Set(assets.slice(1).map(path => new URL(path, home).href));
 
 self.addEventListener("install", event => {
